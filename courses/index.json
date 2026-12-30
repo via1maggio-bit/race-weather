@@ -1,0 +1,10 @@
+[
+  { "name": "WMG2027 鳥取・倉吉（16.2km周回）", "file": "wmg2027.gpx", "defaultLaps": 5 },
+  { "name": "JBCF 播磨（7.2km周回）", "file": "harima.gpx", "defaultLaps": 17 },
+  { "name": "JBCF 広島ロード（12.3km周回）", "file": "hiroshima.gpx", "defaultLaps": 8 },
+  { "name": "JBCF 群馬CSC（6.0km周回）", "file": "gunma.gpx", "defaultLaps": 15 },
+  { "name": "JBCF 南魚沼（12.0km周回）", "file": "minamiuonuma.gpx", "defaultLaps": 7 },
+  { "name": "ツール・ド・おきなわ 50km", "file": "okinawa50.gpx", "defaultLaps": 1 },
+  { "name": "ツール・ド・おきなわ 100km", "file": "okinawa100.gpx", "defaultLaps": 1 },
+  { "name": "ツール・ド・おきなわ 200km", "file": "okinawa200.gpx", "defaultLaps": 1 }
+]
