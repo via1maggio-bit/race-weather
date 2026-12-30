@@ -99,6 +99,26 @@
   .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
   .btn-sm { padding: 5px 9px; font-size: 11.5px; }
 
+  .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 7px; }
+  .preset-btn {
+    background: #0b101b;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    transition: 0.15s;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .preset-btn:hover { border-color: var(--accent); background: #132033; }
+  .preset-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; flex-shrink: 0; }
+
   .chip-row { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
   .chip {
     background: #0b101b;
@@ -235,7 +255,7 @@
     .card { padding: 12px; }
     header h1 { font-size: 13.5px; }
     #stravaUserBadge { max-width: 110px; }
-    .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    .grid-2, .grid-3, .preset-grid { grid-template-columns: minmax(0, 1fr); }
     .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .kpi { padding: 9px; }
     .kpi-val { font-size: 14.5px; }
@@ -255,7 +275,7 @@
 <header>
   <div class="brand">
     <img src="icon.png" class="brand-logo" alt="RaceWeather">
-    <h1>Race Weather <span class="badge">PRO v2.1</span></h1>
+    <h1>Race Weather <span class="badge">PRO v2.3</span></h1>
   </div>
   <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
     <span id="stravaUserBadge" class="badge hidden"></span>
@@ -269,7 +289,7 @@
   <!-- 1. コース選択 -->
   <div class="card">
     <div class="card-title">
-      <span>1. コース選択（Strava / GPX / 保存済み）</span>
+      <span>1. コース選択</span>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; max-width:100%;">
         <span id="activeCourseLabel" style="color:var(--accent); font-size:12px; overflow-wrap:anywhere;">未選択</span>
         <button class="btn btn-sm hidden" id="saveCurrentCourseBtn">★ 端末に保存</button>
@@ -277,17 +297,37 @@
     </div>
 
     <div class="tabs">
-      <button class="tab active" data-tab="strava">Stravaマイコース</button>
+      <button class="tab" data-tab="preset">定番レース</button>
+      <button class="tab" data-tab="strava">Strava</button>
       <button class="tab" data-tab="gpx">GPX読込</button>
       <button class="tab" data-tab="saved">保存済み (<span id="savedCount">0</span>)</button>
-      <button class="tab" data-tab="preset">共有 / デモ</button>
     </div>
 
-    <!-- Stravaタブ -->
-    <div id="tab-strava">
-      <div id="stravaDisconnected" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <button class="btn btn-strava" id="stravaConnectBtn">Stravaと連携する</button>
-        <span style="font-size:11.5px; color:var(--muted);">※右上の「設定」からWorker URLを登録してください</span>
+    <!-- 定番レースタブ -->
+    <div id="tab-preset" class="hidden">
+      <div id="repoPresetContainer"></div>
+      <details class="adv-box" style="margin-top:10px;">
+        <summary>
+          <span>動作確認用デモコース（※概略座標）</span>
+          <span style="font-size:10.5px;">開閉 ▾</span>
+        </summary>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" id="loadDemo1Btn">デモ：白山麓往復（約60km）</button>
+          <button class="btn btn-sm" id="loadDemo2Btn">デモ：10km周回（5周）</button>
+        </div>
+      </details>
+    </div>
+
+    <!-- Stravaタブ（チーム10名枠対応・URL事前設定済み） -->
+    <div id="tab-strava" class="hidden">
+      <div id="stravaDisconnected" style="display:grid; gap:9px;">
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button class="btn btn-strava" id="stravaConnectBtn">自分のStravaと連携する</button>
+        </div>
+        <div style="font-size:11.5px; color:var(--muted); background:#0b101b; border:1px solid var(--border); border-radius:8px; padding:9px 11px; line-height:1.5;">
+          ・自分のStravaマイコース一覧からワンタップで読み込めます（各自のアカウントにのみ接続され、他人のコースは見えません）。<br>
+          ・チーム連携枠は最大10名です。満員の場合は<strong>「定番レース」</strong>または<strong>「GPX読込」</strong>をご利用ください。
+        </div>
       </div>
       <div id="stravaConnected" class="hidden">
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -303,7 +343,7 @@
     <div id="tab-gpx" class="hidden">
       <div class="drop-zone" id="dropZone">
         GPXファイルをドロップ、またはタップして選択<br>
-        <span style="font-size:11px;">JBCF / UCI公式GPX・Ride with GPS・Strava GPX対応</span>
+        <span style="font-size:11px;">JBCF / UCI公式GPX・Ride with GPS・Strava書き出しGPX対応（ログイン不要）</span>
         <input type="file" id="gpxInput" accept=".gpx,application/gpx+xml" class="hidden">
       </div>
     </div>
@@ -311,16 +351,6 @@
     <!-- 保存済みタブ -->
     <div id="tab-saved" class="hidden">
       <div id="savedCourseList" class="route-list"></div>
-    </div>
-
-    <!-- 共有レース / デモタブ -->
-    <div id="tab-preset" class="hidden">
-      <div id="repoPresetContainer" style="margin-bottom:10px;"></div>
-      <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">動作確認用デモコース（※概略座標）</div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-sm" id="loadDemo1Btn">デモ：白山麓往復（約60km）</button>
-        <button class="btn btn-sm" id="loadDemo2Btn">デモ：10km周回（5周）</button>
-      </div>
     </div>
   </div>
 
@@ -342,7 +372,6 @@
         <input type="number" id="laps" value="1" min="1" max="30" step="1">
       </div>
 
-      <!-- 平坦スピード入力（標準） -->
       <div id="speedWrap">
         <label id="speedLabel">平坦の巡航スピード (km/h)</label>
         <input type="number" id="flatSpeed" value="35" min="12" max="55" step="1">
@@ -354,7 +383,6 @@
         </div>
       </div>
 
-      <!-- 目標W直接入力（詳細でパワー指定を選んだときのみ表示） -->
       <div id="wattsWrap" class="hidden">
         <label>目標平均出力 (W)</label>
         <input type="number" id="targetWatts" value="230" min="80" max="500" step="5">
@@ -384,7 +412,6 @@
 
     <div class="live-hint" id="livePhysicsHint"></div>
 
-    <!-- 折りたたみ詳細設定 -->
     <details class="adv-box" id="advancedDetails">
       <summary>
         <span id="advancedSummaryText">⚙ 詳細設定（体重・空気圧・W/CdA手動調整）</span>
@@ -438,7 +465,6 @@
   <!-- 解析結果エリア -->
   <div id="resultsArea" class="hidden" style="display:grid; gap:12px;">
 
-    <!-- 緊急アラート枠 -->
     <div id="criticalAlerts" style="display:grid; gap:8px;"></div>
 
     <!-- 3. KPIサマリー -->
@@ -610,10 +636,10 @@
 <!-- 設定モーダル -->
 <div class="modal-bg" id="settingsModal">
   <div class="modal">
-    <div style="font-size:15px; font-weight:800;">アプリ・Worker設定</div>
+    <div style="font-size:15px; font-weight:800;">接続設定（通常は変更不要）</div>
     <div>
-      <label>Cloudflare Worker URL（Strava連携用・末尾スラッシュなし）</label>
-      <input type="url" id="workerUrlInput" placeholder="https://strava-weather-proxy.xxxx.workers.dev">
+      <label>Cloudflare Worker URL（初期設定済み・末尾スラッシュなし）</label>
+      <input type="url" id="workerUrlInput" placeholder="https://strava-weather-proxy.via-1-maggio.workers.dev">
     </div>
     <div style="font-size:11px; color:var(--muted); background:#0b101b; padding:9px; border-radius:8px; border:1px solid var(--border); overflow-wrap:anywhere;">
       Strava API「Authorization Callback Domain」登録用ドメイン：<br>
@@ -629,6 +655,9 @@
 
 <script>
 (() => {
+  // チーム共有用デフォルトWorker URL（メンバーは設定不要）
+  const DEFAULT_WORKER_URL = "https://strava-weather-proxy.via-1-maggio.workers.dev";
+
   const LS_KEYS = {
     worker: "rwc_worker_url",
     auth: "rwc_strava_auth",
@@ -645,12 +674,13 @@
   };
 
   const STATE = {
-    workerUrl: localStorage.getItem(LS_KEYS.worker) || "",
+    workerUrl: localStorage.getItem(LS_KEYS.worker) || DEFAULT_WORKER_URL,
     auth: JSON.parse(localStorage.getItem(LS_KEYS.auth) || "null"),
     savedCourses: JSON.parse(localStorage.getItem(LS_KEYS.saved) || "[]"),
     stravaRoutes: [],
     rawPoints: [],
     courseName: "",
+    courseSource: "gpx", // "strava" | "preset" | "gpx" | "saved" | "demo"
     courseDistKm: 0,
     courseElevGain: 0,
     analysis: null,
@@ -670,9 +700,19 @@
     $("workerUrlInput").value = STATE.workerUrl;
     renderSavedCourses();
     loadRepoPresets();
+    activateTab(STATE.auth ? "strava" : "preset");
     handleOAuthCallback();
     updateStravaUI();
     updatePaceUI();
+  }
+
+  function activateTab(target) {
+    document.querySelectorAll(".tab").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === target);
+    });
+    ["preset", "strava", "gpx", "saved"].forEach(t => {
+      $("tab-" + t).classList.toggle("hidden", t !== target);
+    });
   }
 
   function restorePrefs() {
@@ -682,7 +722,6 @@
       if (p[k] !== undefined && $(k)) $(k).value = p[k];
     });
     if (!p.bikePreset && p.cda) {
-      // 旧バージョンからの移行時はプリセットに同期させる
       applyBikePreset($("bikePreset").value, false);
     }
   }
@@ -762,25 +801,16 @@
       $("livePhysicsHint").innerHTML = `基準速度 <strong>${flatSpd} km/h</strong> に勾配のみ簡易補正して通過時刻を計算します（空力ΔWは選択バイクの特性で算出）。`;
     }
 
-    // 速度チップのアクティブ表示
     document.querySelectorAll("#speedChips .chip").forEach(btn => {
       btn.classList.toggle("active", Number(btn.dataset.speed) === Math.round(flatSpd));
     });
 
-    // 詳細設定の折りたたみ見出しに現在値を要約表示
     $("advancedSummaryText").textContent = `⚙ 詳細設定（${riderKg}kg / F${barF}・R${barR}bar / 横風${thresh}m/s）`;
   }
 
   function bindEvents() {
     document.querySelectorAll(".tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.tab;
-        ["strava", "gpx", "saved", "preset"].forEach(t => {
-          $("tab-" + t).classList.toggle("hidden", t !== target);
-        });
-      });
+      btn.addEventListener("click", () => activateTab(btn.dataset.tab));
     });
 
     document.querySelectorAll("#speedChips .chip").forEach(btn => {
@@ -807,8 +837,9 @@
     $("openSettingsBtn").onclick = () => $("settingsModal").style.display = "flex";
     $("closeSettingsBtn").onclick = () => $("settingsModal").style.display = "none";
     $("saveSettingsBtn").onclick = () => {
-      const val = $("workerUrlInput").value.trim().replace(/\/+$/, "");
+      const val = $("workerUrlInput").value.trim().replace(/\/+$/, "") || DEFAULT_WORKER_URL;
       STATE.workerUrl = val;
+      $("workerUrlInput").value = val;
       localStorage.setItem(LS_KEYS.worker, val);
       $("settingsModal").style.display = "none";
       showStatus("Worker URLを保存しました。");
@@ -817,6 +848,7 @@
     $("stravaConnectBtn").onclick = startStravaOAuth;
     $("stravaLogoutBtn").onclick = () => {
       STATE.auth = null;
+      STATE.stravaRoutes = [];
       localStorage.removeItem(LS_KEYS.auth);
       updateStravaUI();
       showStatus("Strava連携を解除しました。");
@@ -857,7 +889,7 @@
   }
 
   function saveCurrentCourseToLocal() {
-    if (!STATE.rawPoints.length) return;
+    if (!STATE.rawPoints.length || STATE.courseSource === "strava") return;
     const item = {
       id: Date.now(),
       name: STATE.courseName,
@@ -880,7 +912,7 @@
     $("savedCount").textContent = STATE.savedCourses.length;
     const el = $("savedCourseList");
     if (!STATE.savedCourses.length) {
-      el.innerHTML = `<div style="font-size:12px; color:var(--muted); padding:8px;">保存済みコースはありません。StravaやGPXを読み込んだ後「★ 端末に保存」を押すと登録できます。</div>`;
+      el.innerHTML = `<div style="font-size:12px; color:var(--muted); padding:8px;">保存済みコースはありません。GPXを読み込んだ後「★ 端末に保存」を押すとここに固定できます。</div>`;
       return;
     }
     el.innerHTML = "";
@@ -900,7 +932,7 @@
       div.querySelector(".load-btn").onclick = () => {
         const pts = c.pts.map(a => ({ lat: a[0], lon: a[1], ele: a[2] }));
         $("laps").value = c.laps || 1;
-        setCourseData(pts, c.name);
+        setCourseData(pts, c.name, "saved");
       };
       div.querySelector(".del-btn").onclick = () => {
         STATE.savedCourses = STATE.savedCourses.filter(x => x.id !== c.id);
@@ -915,43 +947,42 @@
     const container = $("repoPresetContainer");
     try {
       const res = await fetch("courses/index.json", { cache: "no-store" });
-      if (!res.ok) return;
+      if (!res.ok) throw new Error("not found");
       const list = await res.json();
-      if (!Array.isArray(list) || !list.length) return;
-      container.innerHTML = `<div style="font-size:11px; color:var(--accent); font-weight:700; margin-bottom:6px;">リポジトリ共有レースコース（courses/）</div>`;
-      const wrap = document.createElement("div");
-      wrap.style.cssText = "display:flex; gap:8px; flex-wrap:wrap;";
+      if (!Array.isArray(list) || !list.length) throw new Error("empty");
+      container.innerHTML = `<div style="font-size:11px; color:var(--accent); font-weight:700; margin-bottom:7px;">チーム共有レースコース（タップで読込）</div>`;
+      const grid = document.createElement("div");
+      grid.className = "preset-grid";
       list.forEach(item => {
         const btn = document.createElement("button");
-        btn.className = "btn btn-sm";
-        btn.textContent = item.name;
+        btn.className = "preset-btn";
+        const lapBadge = item.defaultLaps && item.defaultLaps > 1 ? `標準 ${item.defaultLaps}周` : "1周";
+        btn.innerHTML = `<span>${escapeHtml(item.name)}</span><span class="preset-sub">${lapBadge}</span>`;
         btn.onclick = async () => {
           try {
-            showStatus(`共有GPX「${item.name}」を取得中...`);
+            showStatus(`定番コース「${item.name}」を取得中...`);
             const gRes = await fetch(`courses/${item.file}`);
-            if (!gRes.ok) throw new Error("GPXファイルが見つかりません");
+            if (!gRes.ok) throw new Error(`courses/${item.file} が見つかりません`);
             const txt = await gRes.text();
-            if (item.defaultLaps) $("laps").value = item.defaultLaps;
-            parseAndSetGpx(txt, item.name);
+            $("laps").value = item.defaultLaps || 1;
+            parseAndSetGpx(txt, item.name, "preset");
           } catch (e) {
-            showStatus("共有GPX読込エラー: " + e.message, true);
+            showStatus("定番コース読込エラー: " + e.message, true);
           }
         };
-        wrap.appendChild(btn);
+        grid.appendChild(btn);
       });
-      container.appendChild(wrap);
-    } catch (_) {}
+      container.appendChild(grid);
+    } catch (_) {
+      container.innerHTML = `<div style="font-size:12px; color:var(--muted); background:#0b101b; border:1px solid var(--border); border-radius:8px; padding:10px; line-height:1.5;">共有レースコースは未登録です。GitHubリポジトリ内に <code>courses/index.json</code> と各 <code>.gpx</code> ファイルを置くと、ここにワンタップ選択ボタンが並びます。</div>`;
+    }
   }
 
   async function startStravaOAuth() {
-    if (!STATE.workerUrl) {
-      $("settingsModal").style.display = "flex";
-      showStatus("先にCloudflare Worker URLを設定してください。", true);
-      return;
-    }
+    const workerUrl = STATE.workerUrl || DEFAULT_WORKER_URL;
     try {
       showStatus("Strava認証準備中...");
-      const res = await fetch(`${STATE.workerUrl}/config`);
+      const res = await fetch(`${workerUrl}/config`);
       const cfg = await res.json();
       if (!cfg.client_id) throw new Error("Workerからclient_idを取得できません");
       const redirectUri = encodeURIComponent(window.location.origin + window.location.pathname);
@@ -963,19 +994,32 @@
 
   async function handleOAuthCallback() {
     const params = new URLSearchParams(window.location.search);
+    const oauthErr = params.get("error");
     const code = params.get("code");
-    if (!code) return;
+    if (!code && !oauthErr) return;
     window.history.replaceState({}, document.title, window.location.pathname);
-    if (!STATE.workerUrl) { showStatus("Worker URL未設定のため認証完了できません。", true); return; }
+
+    if (oauthErr) {
+      showStatus("Strava連携がキャンセルまたは拒否されました（10名上限到達の場合は定番レース・GPX読込をご利用ください）。", true);
+      return;
+    }
+
+    const workerUrl = STATE.workerUrl || DEFAULT_WORKER_URL;
     try {
       showStatus("Stravaトークン取得中...");
-      const res = await fetch(`${STATE.workerUrl}/auth/token`, {
+      const res = await fetch(`${workerUrl}/auth/token`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code }),
       });
       const data = await res.json();
-      if (!res.ok || !data.access_token) throw new Error(data.message || "認証に失敗しました");
+      if (!res.ok || !data.access_token) {
+        const msg = String(data.message || "");
+        if (res.status === 403 || msg.toLowerCase().includes("limit") || msg.toLowerCase().includes("athlete")) {
+          throw new Error("チーム連携枠（最大10名）が満員です。「定番レース」または「GPX読込」をご利用ください。");
+        }
+        throw new Error(msg || "認証に失敗しました");
+      }
       STATE.auth = {
         access_token: data.access_token,
         refresh_token: data.refresh_token,
@@ -984,6 +1028,7 @@
         athlete_name: `${data.athlete?.firstname || ""} ${data.athlete?.lastname || ""}`.trim(),
       };
       localStorage.setItem(LS_KEYS.auth, JSON.stringify(STATE.auth));
+      activateTab("strava");
       updateStravaUI();
       showStatus("Strava連携完了。マイコース一覧を読み込み中...");
       fetchStravaRoutes();
@@ -996,7 +1041,8 @@
     if (!STATE.auth) throw new Error("Strava未連携");
     const nowSec = Math.floor(Date.now() / 1000);
     if (STATE.auth.expires_at > nowSec + 120) return STATE.auth.access_token;
-    const res = await fetch(`${STATE.workerUrl}/auth/refresh`, {
+    const workerUrl = STATE.workerUrl || DEFAULT_WORKER_URL;
+    const res = await fetch(`${workerUrl}/auth/refresh`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refresh_token: STATE.auth.refresh_token }),
@@ -1028,7 +1074,8 @@
     try {
       showStatus("Stravaマイコース一覧を取得中...");
       const token = await ensureValidToken();
-      const res = await fetch(`${STATE.workerUrl}/api/routes?athlete_id=${STATE.auth.athlete_id}`, {
+      const workerUrl = STATE.workerUrl || DEFAULT_WORKER_URL;
+      const res = await fetch(`${workerUrl}/api/routes?athlete_id=${STATE.auth.athlete_id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -1071,12 +1118,13 @@
     try {
       showStatus(`「${route.name}」のGPXを取得中...`);
       const token = await ensureValidToken();
+      const workerUrl = STATE.workerUrl || DEFAULT_WORKER_URL;
       const routeId = route.id_str || route.id;
-      const res = await fetch(`${STATE.workerUrl}/api/routes/${routeId}/gpx`, {
+      const res = await fetch(`${workerUrl}/api/routes/${routeId}/gpx`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error("GPX取得エラー (" + res.status + ")");
-      parseAndSetGpx(await res.text(), route.name);
+      parseAndSetGpx(await res.text(), route.name, "strava");
     } catch (err) {
       showStatus("Strava GPX取得エラー: " + err.message, true);
     }
@@ -1084,11 +1132,11 @@
 
   function readGpxFile(file) {
     const reader = new FileReader();
-    reader.onload = e => parseAndSetGpx(e.target.result, file.name.replace(/\.gpx$/i, ""));
+    reader.onload = e => parseAndSetGpx(e.target.result, file.name.replace(/\.gpx$/i, ""), "gpx");
     reader.readAsText(file);
   }
 
-  function parseAndSetGpx(xmlText, fallbackName) {
+  function parseAndSetGpx(xmlText, fallbackName, source = "gpx") {
     const doc = new DOMParser().parseFromString(xmlText, "application/xml");
     const trkpts = Array.from(doc.querySelectorAll("trkpt"));
     const pts = trkpts.length ? trkpts : Array.from(doc.querySelectorAll("rtept"));
@@ -1103,10 +1151,10 @@
       const ele = eleNode ? parseFloat(eleNode.textContent) : 0;
       if (!isNaN(lat) && !isNaN(lon)) parsed.push({ lat, lon, ele: isNaN(ele) ? 0 : ele });
     }
-    setCourseData(parsed, name);
+    setCourseData(parsed, name, source);
   }
 
-  function setCourseData(points, name) {
+  function setCourseData(points, name, source = "gpx") {
     const smoothed = points.map((p, i) => {
       if (i === 0 || i === points.length - 1) return { ...p };
       return { ...p, ele: (points[i-1].ele + p.ele + points[i+1].ele) / 3 };
@@ -1119,10 +1167,12 @@
     }
     STATE.rawPoints = smoothed;
     STATE.courseName = name;
+    STATE.courseSource = source;
     STATE.courseDistKm = totalKm;
     STATE.courseElevGain = gain;
     $("activeCourseLabel").textContent = `${name}（1周 ${totalKm.toFixed(1)}km / +${Math.round(gain)}m）`;
-    $("saveCurrentCourseBtn").classList.remove("hidden");
+    // StravaルートはAPI規約（7日キャッシュ制限）準拠のため端末長期保存を非表示
+    $("saveCurrentCourseBtn").classList.toggle("hidden", source === "strava");
     $("runAnalysisBtn").disabled = false;
     showStatus(`コース読込完了：「${name}」。条件を確認して解析を実行してください。`);
   }
@@ -1136,14 +1186,14 @@
         [36.480, 136.590, 55], [36.512, 136.565, 25]
       ];
       $("laps").value = 1;
-      setCourseData(interpolateAnchors(anchors, 14), "デモ：白山麓ヒルクライム往復");
+      setCourseData(interpolateAnchors(anchors, 14), "デモ：白山麓ヒルクライム往復", "demo");
     } else {
       const anchors = [
         [36.530, 136.550, 15], [36.548, 136.572, 22], [36.558, 136.560, 115],
         [36.550, 136.533, 45], [36.535, 136.530, 18], [36.530, 136.550, 15]
       ];
       $("laps").value = 5;
-      setCourseData(interpolateAnchors(anchors, 16), "デモ：10km周回ロードレース");
+      setCourseData(interpolateAnchors(anchors, 16), "デモ：10km周回ロードレース", "demo");
     }
   }
 
@@ -1207,7 +1257,6 @@
     return (lo + hi) * 0.5;
   }
 
-  // 集団走行時の登坂強度補正（平坦ドラフト基準から登坂時の自然な出力増を反映）
   function effectiveSegmentWatts(cfg, gradeFrac) {
     if (cfg.calcMode === "flat_speed" && cfg.draft > 0 && gradeFrac > 0.015) {
       const climbRatio = Math.min(1, (gradeFrac - 0.015) / 0.04);
@@ -1693,6 +1742,9 @@
     const { main, cfg } = STATE.analysis;
     const s = main.stats;
     $("modelUsedBadge").textContent = s.modelLabel;
+    // Strava API規約（AI利用禁止）準拠：Strava由来ルートではAI相談コピーボタンを非表示
+    $("copyGeminiBtn").classList.toggle("hidden", STATE.courseSource === "strava");
+
     const surfClass = s.surface.status === "DRY" ? "pill-dry" : s.surface.status === "DAMP" ? "pill-damp" : "pill-wet";
     const wbgtColor = s.maxWbgt >= 28 ? "var(--cross)" : s.maxWbgt >= 25 ? "var(--warn)" : "var(--ok)";
     const aeroColor = s.avgAeroDeltaW > 8 ? "var(--head)" : s.avgAeroDeltaW < -8 ? "var(--tail)" : "var(--text)";
@@ -2034,6 +2086,7 @@
   }
 
   function copyGeminiPrompt() {
+    if (STATE.courseSource === "strava") return;
     const { main, pro, climbs, cfg } = STATE.analysis;
     const s = main.stats;
     const sampleSummary = main.rows.filter((_, i) => i % Math.max(1, Math.floor(main.rows.length / 10)) === 0 || i === main.rows.length - 1)
