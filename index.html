@@ -31,6 +31,10 @@
     --purple: #a855f7;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
     background: var(--bg);
@@ -40,10 +44,10 @@
     -webkit-font-smoothing: antialiased;
   }
   header {
-    background: rgba(11, 15, 23, 0.92);
+    background: rgba(11, 15, 23, 0.94);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
-    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -51,16 +55,51 @@
     top: 0;
     z-index: 1000;
     gap: 8px;
+    width: 100%;
   }
-  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .brand-logo { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: #0b1322; flex-shrink: 0; object-fit: cover; }
-  header h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); font-weight: 700; }
+  header h1 { font-size: 14.5px; font-weight: 800; letter-spacing: 0.01em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .badge-best { background: rgba(34,197,94,0.2); color: #4ade80; border-color: rgba(34,197,94,0.45); }
 
-  .container { max-width: 1220px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-  .card-title { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .container {
+    width: 100%;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  #resultsArea, #criticalAlerts {
+    min-width: 0;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    min-width: 0;
+    width: 100%;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  .scroll-hint { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: none; letter-spacing: 0; }
 
   .btn {
     border: 1px solid var(--border);
@@ -77,6 +116,7 @@
     gap: 5px;
     transition: 0.15s;
     white-space: nowrap;
+    max-width: 100%;
   }
   .btn:hover { filter: brightness(1.15); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -94,21 +134,25 @@
     border-radius: 8px;
     font-size: 13px;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
   input:focus, select:focus { outline: none; border-color: var(--accent); }
   label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
 
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-  .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; align-items: end; }
-  .physics-box { margin-top: 10px; padding: 11px; background: #0c121e; border: 1px solid var(--border); border-radius: 9px; }
-  .physics-head { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; min-width: 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; min-width: 0; }
+  .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; align-items: end; min-width: 0; }
+  .grid-2 > *, .grid-3 > *, .controls-grid > *, .kpi-grid > * { min-width: 0; }
+
+  .physics-box { margin-top: 10px; padding: 11px; background: #0c121e; border: 1px solid var(--border); border-radius: 9px; min-width: 0; }
+  .physics-head { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 8px; line-height: 1.4; }
 
   .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
   .tab { padding: 6px 11px; font-size: 12px; font-weight: 700; border-radius: 7px; background: #0b101b; border: 1px solid var(--border); color: var(--muted); cursor: pointer; }
   .tab.active { background: var(--accent); color: #05131f; border-color: var(--accent); }
 
-  .route-list { max-height: 230px; overflow-y: auto; display: grid; gap: 6px; margin-top: 8px; }
+  .route-list { max-height: 240px; overflow-y: auto; display: grid; gap: 6px; margin-top: 8px; min-width: 0; }
   .route-item {
     background: #0b101b;
     border: 1px solid var(--border);
@@ -119,14 +163,16 @@
     align-items: center;
     gap: 8px;
     transition: 0.15s;
+    min-width: 0;
   }
+  .route-item > div:first-child { min-width: 0; overflow-wrap: anywhere; }
   .route-item:hover { border-color: var(--accent); background: #132033; }
   .route-meta { font-size: 11px; color: var(--muted); }
 
   .drop-zone {
     border: 1.5px dashed var(--border);
     border-radius: 10px;
-    padding: 18px;
+    padding: 18px 12px;
     text-align: center;
     color: var(--muted);
     font-size: 13px;
@@ -135,11 +181,11 @@
   }
   .drop-zone.dragover { border-color: var(--accent); background: #132033; color: var(--text); }
 
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px; }
-  .kpi { background: #0b101b; border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px; min-width: 0; }
+  .kpi { background: #0b101b; border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; min-width: 0; }
   .kpi-label { font-size: 10.5px; color: var(--muted); margin-bottom: 2px; font-weight: 600; }
-  .kpi-val { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
-  .kpi-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+  .kpi-val { font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .kpi-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; overflow-wrap: anywhere; }
 
   .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
   .pill-dry { background: rgba(34,197,94,0.18); color: #4ade80; }
@@ -150,32 +196,61 @@
   .pill-cross { background: rgba(239,68,68,0.22); color: #f87171; }
   .pill-calm { background: rgba(148,163,184,0.2); color: #cbd5e1; }
 
-  #map { height: 400px; border-radius: 10px; border: 1px solid var(--border); z-index: 1; }
-  .legend { display: flex; gap: 11px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-top: 8px; }
+  #map { height: 380px; width: 100%; border-radius: 10px; border: 1px solid var(--border); z-index: 1; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-top: 8px; }
   .legend span { display: inline-flex; align-items: center; gap: 5px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 
-  .chart-wrap { position: relative; height: 270px; width: 100%; }
+  .chart-wrap { position: relative; height: 260px; width: 100%; min-width: 0; }
 
   table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
   th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
   th { color: var(--muted); font-weight: 700; background: #0e1522; position: sticky; top: 0; z-index: 2; }
-  .table-scroll { overflow-x: auto; max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    max-height: 360px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
 
-  .plan-card { background: #0b101b; border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; display: grid; gap: 6px; }
+  .plan-card { background: #0b101b; border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; display: grid; gap: 6px; min-width: 0; }
   .plan-card h3 { font-size: 12px; color: var(--accent); font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
-  .plan-line { font-size: 12px; color: var(--text); line-height: 1.45; }
+  .plan-line { font-size: 12px; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
   .plan-line span { color: var(--muted); font-size: 11px; }
 
-  .alert-banner { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); color: #fecaca; border-radius: 9px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; }
+  .alert-banner { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); color: #fecaca; border-radius: 9px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; overflow-wrap: anywhere; }
   .alert-banner.warn { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.45); color: #fde68a; }
 
   .wind-bar { display: flex; height: 10px; border-radius: 6px; overflow: hidden; margin-top: 6px; background: #1f2937; }
-  .status-msg { font-size: 12px; color: var(--accent); padding: 8px 11px; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.25); border-radius: 8px; display: none; }
+  .status-msg { font-size: 12px; color: var(--accent); padding: 8px 11px; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.25); border-radius: 8px; display: none; overflow-wrap: anywhere; }
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
-  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; width: 100%; max-width: 460px; display: grid; gap: 12px; }
+  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; width: 100%; max-width: 460px; display: grid; gap: 12px; }
   .wind-icon-wrap { display: flex; align-items: center; justify-content: center; }
   .hidden { display: none !important; }
+
+  /* スマホ縦画面向け最適化 */
+  @media (max-width: 680px) {
+    .container { padding: 9px; gap: 10px; }
+    .card { padding: 12px; }
+    header h1 { font-size: 13.5px; }
+    #stravaUserBadge { max-width: 110px; }
+    .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .kpi { padding: 9px; }
+    .kpi-val { font-size: 14.5px; }
+    .controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .full-mobile { grid-column: 1 / -1; }
+    .card-title select { width: 100% !important; }
+    input, select { font-size: 16px; padding: 8px; }
+    #map { height: 300px; }
+    .chart-wrap { height: 235px; }
+    .tabs { gap: 5px; }
+    .tab { padding: 6px 9px; font-size: 11.5px; }
+  }
 </style>
 </head>
 <body>
@@ -183,9 +258,9 @@
 <header>
   <div class="brand">
     <img src="icon.png" class="brand-logo" alt="RaceWeather">
-    <h1>Race Weather Cockpit <span class="badge">PRO v2</span></h1>
+    <h1>Race Weather <span class="badge">PRO v2</span></h1>
   </div>
-  <div style="display:flex; gap:6px; align-items:center;">
+  <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
     <span id="stravaUserBadge" class="badge hidden"></span>
     <button class="btn btn-sm" id="openSettingsBtn">設定</button>
   </div>
@@ -197,29 +272,29 @@
   <!-- 1. コース選択 -->
   <div class="card">
     <div class="card-title">
-      <span>1. コース選択（Strava / GPX / 保存済み / 共有）</span>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span id="activeCourseLabel" style="color:var(--accent); font-size:12px;">未選択</span>
+      <span>1. コース選択（Strava / GPX / 保存済み）</span>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; max-width:100%;">
+        <span id="activeCourseLabel" style="color:var(--accent); font-size:12px; overflow-wrap:anywhere;">未選択</span>
         <button class="btn btn-sm hidden" id="saveCurrentCourseBtn">★ 端末に保存</button>
       </div>
     </div>
 
     <div class="tabs">
       <button class="tab active" data-tab="strava">Stravaマイコース</button>
-      <button class="tab" data-tab="gpx">GPX読み込み</button>
+      <button class="tab" data-tab="gpx">GPX読込</button>
       <button class="tab" data-tab="saved">保存済み (<span id="savedCount">0</span>)</button>
-      <button class="tab" data-tab="preset">共有レース / デモ</button>
+      <button class="tab" data-tab="preset">共有 / デモ</button>
     </div>
 
     <!-- Stravaタブ -->
     <div id="tab-strava">
       <div id="stravaDisconnected" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
         <button class="btn btn-strava" id="stravaConnectBtn">Stravaと連携する</button>
-        <span style="font-size:11.5px; color:var(--muted);">※右上の「設定」からCloudflare Worker URLを登録してください</span>
+        <span style="font-size:11.5px; color:var(--muted);">※右上の「設定」からWorker URLを登録してください</span>
       </div>
       <div id="stravaConnected" class="hidden">
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input type="text" id="routeSearch" placeholder="Stravaコース名で検索..." style="flex:1; min-width:170px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="text" id="routeSearch" placeholder="Stravaコース名で検索..." style="flex:1; min-width:150px;">
           <button class="btn btn-sm" id="reloadRoutesBtn">再取得</button>
           <button class="btn btn-sm btn-danger" id="stravaLogoutBtn">解除</button>
         </div>
@@ -230,8 +305,8 @@
     <!-- GPXタブ -->
     <div id="tab-gpx" class="hidden">
       <div class="drop-zone" id="dropZone">
-        GPXファイルをドラッグ＆ドロップ、またはタップして選択<br>
-        <span style="font-size:11px;">JBCF / UCI公式GPX・Ride with GPS・Strava書き出しGPX対応（読込後に端末保存可能）</span>
+        GPXファイルをドロップ、またはタップして選択<br>
+        <span style="font-size:11px;">JBCF / UCI公式GPX・Ride with GPS・Strava GPX対応</span>
         <input type="file" id="gpxInput" accept=".gpx,application/gpx+xml" class="hidden">
       </div>
     </div>
@@ -244,10 +319,10 @@
     <!-- 共有レース / デモタブ -->
     <div id="tab-preset" class="hidden">
       <div id="repoPresetContainer" style="margin-bottom:10px;"></div>
-      <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">動作確認用デモコース（※実測コースではなく概略座標）</div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">動作確認用デモコース（※概略座標）</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-sm" id="loadDemo1Btn">デモ：白山麓ヒルクライム往復（約60km）</button>
-        <button class="btn btn-sm" id="loadDemo2Btn">デモ：10km周回ロードレース（5周）</button>
+        <button class="btn btn-sm" id="loadDemo1Btn">デモ：白山麓往復（約60km）</button>
+        <button class="btn btn-sm" id="loadDemo2Btn">デモ：10km周回（5周）</button>
       </div>
     </div>
   </div>
@@ -255,17 +330,15 @@
   <!-- 2. 走行・物理・機材条件 -->
   <div class="card">
     <div class="card-title">
-      <span>2. スタート・ペース・機材パラメータ</span>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <select id="paceMode" style="width:auto; padding:4px 8px; font-size:12px;">
-          <option value="physics" selected>物理演算モード（W・CdA・実風速・空気密度）</option>
-          <option value="speed">平均速度モード（速度指定＋勾配補正）</option>
-        </select>
-      </div>
+      <span>2. スタート・ペース・機材条件</span>
+      <select id="paceMode" style="width:auto; padding:5px 8px; font-size:12px;">
+        <option value="physics" selected>物理演算（W・CdA・実風速・空気密度）</option>
+        <option value="speed">平均速度（速度指定＋勾配補正）</option>
+      </select>
     </div>
 
     <div class="controls-grid">
-      <div>
+      <div class="full-mobile">
         <label>スタート日時</label>
         <input type="datetime-local" id="startTime">
       </div>
@@ -282,22 +355,22 @@
         <input type="number" id="crosswindThreshold" value="4.5" min="2" max="15" step="0.5">
       </div>
       <div>
-        <label>ドライ基準空気圧 F (bar)</label>
+        <label>基準空気圧 F (bar)</label>
         <input type="number" id="baseBarF" value="4.6" min="1.2" max="9.0" step="0.1">
       </div>
       <div>
-        <label>ドライ基準空気圧 R (bar)</label>
+        <label>基準空気圧 R (bar)</label>
         <input type="number" id="baseBarR" value="4.8" min="1.2" max="9.0" step="0.1">
       </div>
-      <div>
-        <button class="btn btn-primary" id="runAnalysisBtn" style="width:100%;" disabled>気象＆戦術解析を実行</button>
+      <div class="full-mobile">
+        <button class="btn btn-primary" id="runAnalysisBtn" style="width:100%; padding:11px;" disabled>気象＆戦術解析を実行</button>
       </div>
     </div>
 
     <!-- 物理演算パラメータ -->
     <div id="physicsParamsBox" class="physics-box">
       <div class="physics-head">
-        <span>物理演算パラメータ（実空気密度 ρ × 勾配 × 相対風から区間速度・通過時刻・空力W増減を計算）</span>
+        物理演算パラメータ（実空気密度 ρ × 勾配 × 相対風から区間速度・通過時刻・空力W増減を計算）
       </div>
       <div class="controls-grid">
         <div>
@@ -320,7 +393,7 @@
           <label>転がり抵抗 Crr</label>
           <input type="number" id="crr" value="0.0032" min="0.0018" max="0.015" step="0.0002">
         </div>
-        <div>
+        <div class="full-mobile">
           <label>走行形態（ドラフティング）</label>
           <select id="draftFactor">
             <option value="0">単独走 / TT（空気抵抗 100%）</option>
@@ -345,7 +418,7 @@
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <span id="modelUsedBadge" class="badge"></span>
           <button class="btn btn-sm btn-primary" id="copyBriefBtn">共有ブリーフィング</button>
-          <button class="btn btn-sm btn-purple" id="copyGeminiBtn">Gemini戦術相談用コピー</button>
+          <button class="btn btn-sm btn-purple" id="copyGeminiBtn">Gemini戦術相談用</button>
         </div>
       </div>
 
@@ -354,7 +427,7 @@
       <div style="margin-top:11px;">
         <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); flex-wrap:wrap; gap:6px;">
           <span id="windRatioText">風配比</span>
-          <span>青:向かい風 / 緑:追い風 / 赤:横風 / 灰:微風</span>
+          <span>青:向かい / 緑:追い / 赤:横風 / 灰:微風</span>
         </div>
         <div class="wind-bar" id="windBar"></div>
       </div>
@@ -362,7 +435,7 @@
 
     <!-- 4. 機材・ウェア・補給・ライト判定 -->
     <div class="card">
-      <div class="card-title">4. プロ現場判定（機材・空気圧・ウェア・レンズ・補給・日没）</div>
+      <div class="card-title">4. プロ現場判定（機材・空気圧・ウェア・補給）</div>
       <div class="grid-3" id="proDecisionGrid"></div>
     </div>
 
@@ -371,7 +444,7 @@
       <div class="card">
         <div class="card-title">
           <span>5. コース風向・警戒マップ</span>
-          <select id="mapLapSelect" style="width:auto; padding:4px 8px; font-size:12px;"></select>
+          <select id="mapLapSelect" style="width:auto; padding:5px 8px; font-size:12px;"></select>
         </div>
         <div id="map"></div>
         <div class="legend">
@@ -379,18 +452,18 @@
           <span><i class="dot" style="background:var(--tail)"></i>追い風</span>
           <span><i class="dot" style="background:var(--cross)"></i>横風警戒</span>
           <span><i class="dot" style="background:#94a3b8"></i>微風</span>
-          <span><i class="dot" style="background:#f59e0b"></i>主要クライム頂上</span>
+          <span><i class="dot" style="background:#f59e0b"></i>主要クライム</span>
         </div>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>6. 標高 × 気象＆空力タイムライン</span>
-          <select id="chartMetricSelect" style="width:auto; padding:4px 8px; font-size:12px;">
-            <option value="wind">相対風（向かい＋ / 追い−）&amp; 横風 (m/s)</option>
-            <option value="aero">空力ワット増減 (W) &amp; 実効ヨー角 (°)</option>
+          <span>6. 標高 × 気象＆空力グラフ</span>
+          <select id="chartMetricSelect" style="width:auto; padding:5px 8px; font-size:12px;">
+            <option value="wind">相対風（向かい＋ / 追い−）&amp; 横風</option>
+            <option value="aero">空力ワット増減 (W) &amp; ヨー角 (°)</option>
             <option value="temp">気温 / 体感 / WBGT / 露点 (℃)</option>
-            <option value="rain">降水量 (mm/h) &amp; 確率 (%) &amp; UV指数</option>
+            <option value="rain">降水量 (mm/h) &amp; 確率 (%) &amp; UV</option>
           </select>
         </div>
         <div class="chart-wrap"><canvas id="profileChart"></canvas></div>
@@ -399,7 +472,10 @@
 
     <!-- 7. 主要クライム＆勝負所風向分析 -->
     <div class="card" id="climbsCard">
-      <div class="card-title">7. 勝負所（主要クライム自動抽出 × 通過時の風・WBGT）</div>
+      <div class="card-title">
+        <span>7. 主要クライム × 通過時の風・WBGT</span>
+        <span class="scroll-hint">← 横スクロール →</span>
+      </div>
       <div class="table-scroll">
         <table>
           <thead>
@@ -421,7 +497,10 @@
 
     <!-- 8. 周回レース比較 -->
     <div class="card hidden" id="lapCompareCard">
-      <div class="card-title">8. 周回レース変化比較（Lap 1 → 最終周）</div>
+      <div class="card-title">
+        <span>8. 周回レース変化比較（Lap 1 → 最終周）</span>
+        <span class="scroll-hint">← 横スクロール →</span>
+      </div>
       <div class="table-scroll">
         <table>
           <thead>
@@ -443,7 +522,10 @@
 
     <!-- 9. スタート時刻シフト比較 -->
     <div class="card">
-      <div class="card-title">9. スタート時刻シフト比較（-2h 〜 +3h / 最適時間自動ハイライト）</div>
+      <div class="card-title">
+        <span>9. スタート時刻シフト比較（-2h 〜 +3h）</span>
+        <span class="scroll-hint">← 横スクロール →</span>
+      </div>
       <div class="table-scroll">
         <table>
           <thead>
@@ -466,7 +548,10 @@
 
     <!-- 10. 通過ポイント詳細ログ -->
     <div class="card">
-      <div class="card-title">10. 通過ポイント詳細テレメトリログ</div>
+      <div class="card-title">
+        <span>10. 通過ポイント詳細ログ</span>
+        <span class="scroll-hint">← 横スクロール →</span>
+      </div>
       <div class="table-scroll">
         <table>
           <thead>
@@ -500,7 +585,7 @@
       <label>Cloudflare Worker URL（Strava連携用・末尾スラッシュなし）</label>
       <input type="url" id="workerUrlInput" placeholder="https://strava-weather-proxy.xxxx.workers.dev">
     </div>
-    <div style="font-size:11px; color:var(--muted); background:#0b101b; padding:9px; border-radius:8px; border:1px solid var(--border);">
+    <div style="font-size:11px; color:var(--muted); background:#0b101b; padding:9px; border-radius:8px; border:1px solid var(--border); overflow-wrap:anywhere;">
       Strava API「Authorization Callback Domain」登録用ドメイン：<br>
       <code id="currentDomainInfo" style="color:var(--accent); font-weight:700;"></code><br>
       <span style="font-size:10px;">※現在のURL：<span id="currentUrlInfo"></span></span>
@@ -699,7 +784,7 @@
           <div style="font-size:13px; font-weight:700;">${escapeHtml(c.name)}</div>
           <div class="route-meta">${c.distKm} km / +${c.gain} m（標準 ${c.laps}周）</div>
         </div>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; flex-shrink:0;">
           <button class="btn btn-sm load-btn">読込</button>
           <button class="btn btn-sm btn-danger del-btn">削除</button>
         </div>
@@ -867,7 +952,7 @@
           <div style="font-size:13px; font-weight:700;">${escapeHtml(r.name)}</div>
           <div class="route-meta">${distKm} km / +${gain} m</div>
         </div>
-        <button class="btn btn-sm">読込</button>
+        <button class="btn btn-sm" style="flex-shrink:0;">読込</button>
       `;
       div.onclick = () => loadStravaRouteGpx(r);
       listEl.appendChild(div);
@@ -1462,6 +1547,7 @@
     renderLapTable();
     renderShiftTable();
     renderDetailTable();
+    setTimeout(() => { if (STATE.map) STATE.map.invalidateSize(); }, 150);
   }
 
   function renderAlerts() {
@@ -1493,38 +1579,38 @@
 
     $("kpiGrid").innerHTML = `
       <div class="kpi">
-        <div class="kpi-label">所要時間 / 想定アベレージ</div>
-        <div class="kpi-val">${fmtTime(main.startDate)} → ${fmtTime(main.endDate)}</div>
-        <div class="kpi-sub">${main.totalKm.toFixed(1)}km / 平均 ${main.actualAvgKmh.toFixed(1)}km/h（${cfg.paceMode === "physics" ? `${cfg.watts}W物理計算` : "速度指定"}）</div>
+        <div class="kpi-label">所要時間 / 平均速度</div>
+        <div class="kpi-val">${fmtTime(main.startDate)}→${fmtTime(main.endDate)}</div>
+        <div class="kpi-sub">${main.totalKm.toFixed(1)}km / ${main.actualAvgKmh.toFixed(1)}km/h（${cfg.paceMode === "physics" ? `${cfg.watts}W` : "速度指定"}）</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">気温（開始 → 最高 / 最低）</div>
-        <div class="kpi-val">${s.startTemp.toFixed(1)}℃ → ${s.maxTemp.toFixed(1)}℃</div>
-        <div class="kpi-sub">最低 ${s.minTemp.toFixed(1)}℃ / ゴール ${s.endTemp.toFixed(1)}℃</div>
+        <div class="kpi-label">気温（開始→最高）</div>
+        <div class="kpi-val">${s.startTemp.toFixed(1)}→${s.maxTemp.toFixed(1)}℃</div>
+        <div class="kpi-sub">最低 ${s.minTemp.toFixed(1)}℃ / 終了 ${s.endTemp.toFixed(1)}℃</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">最大WBGT / 最大露点</div>
+        <div class="kpi-label">最大WBGT / 露点</div>
         <div class="kpi-val" style="color:${wbgtColor}">${s.maxWbgt.toFixed(1)}℃</div>
-        <div class="kpi-sub">露点 ${s.maxDew.toFixed(1)}℃ / 最大UV ${s.maxUv.toFixed(1)}</div>
+        <div class="kpi-sub">露点 ${s.maxDew.toFixed(1)}℃ / UV ${s.maxUv.toFixed(1)}</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">路面 / 降水リスク</div>
         <div class="kpi-val"><span class="pill ${surfClass}">${s.surface.status}</span></div>
-        <div class="kpi-sub">先行3h ${s.surface.preRain.toFixed(1)}mm / 走行計 ${s.rainSum.toFixed(1)}mm（最大${s.maxRainProb}%）</div>
+        <div class="kpi-sub">前3h ${s.surface.preRain.toFixed(1)}mm / 計${s.rainSum.toFixed(1)}mm (${s.maxRainProb}%)</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">最大横風 / 最大突風 / ヨー角</div>
-        <div class="kpi-val" style="color:${s.echelonCount ? 'var(--cross)' : 'var(--text)'}">${s.maxCross.toFixed(1)} / ${s.maxGust.toFixed(1)} m/s</div>
-        <div class="kpi-sub">最大ヨー角 ${s.maxYaw.toFixed(1)}° / 警戒点 ${s.echelonCount}箇所</div>
+        <div class="kpi-label">最大横風 / 突風</div>
+        <div class="kpi-val" style="color:${s.echelonCount ? 'var(--cross)' : 'var(--text)'}">${s.maxCross.toFixed(1)} / ${s.maxGust.toFixed(1)}m/s</div>
+        <div class="kpi-sub">ヨー角 ${s.maxYaw.toFixed(1)}° / 警戒${s.echelonCount}箇所</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">空力ペナルティ / 空気密度 ρ</div>
+        <div class="kpi-label">空力ΔW / 空気密度ρ</div>
         <div class="kpi-val" style="color:${aeroColor}">${s.avgAeroDeltaW >= 0 ? "+" : ""}${Math.round(s.avgAeroDeltaW)} W</div>
-        <div class="kpi-sub">平均 ρ = ${s.avgRho.toFixed(3)} kg/m³（標準1.225比 ${((s.avgRho/1.225 - 1)*100).toFixed(1)}%）</div>
+        <div class="kpi-sub">ρ=${s.avgRho.toFixed(3)}（標準比 ${((s.avgRho/1.225 - 1)*100).toFixed(1)}%）</div>
       </div>
     `;
 
-    $("windRatioText").textContent = `風配比：向かい ${s.headPct}% / 追い ${s.tailPct}% / 横風 ${s.crossPct}%（平均向かい風 ${s.avgHead >= 0 ? "+" : ""}${s.avgHead.toFixed(1)} m/s）`;
+    $("windRatioText").textContent = `風配比：向かい ${s.headPct}% / 追い ${s.tailPct}% / 横風 ${s.crossPct}%（平均向かい風 ${s.avgHead >= 0 ? "+" : ""}${s.avgHead.toFixed(1)}m/s）`;
     const calmPct = Math.max(0, 100 - s.headPct - s.tailPct - s.crossPct);
     $("windBar").innerHTML = `
       <div style="width:${s.headPct}%; background:var(--head);"></div>
@@ -1639,7 +1725,7 @@
 
     let yTitle = "";
     const scales = {
-      x: { ticks: { color: "#8a9bb5", maxTicksLimit: 7, font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.04)" } },
+      x: { ticks: { color: "#8a9bb5", maxTicksLimit: 6, font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.04)" } },
       yElev: { position: "right", ticks: { color: "#64748b", font: { size: 10 } }, grid: { display: false }, title: { display: true, text: "標高(m)", color: "#64748b", font: { size: 10 } } },
       yVal: { position: "left", ticks: { color: "#e8effa", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.06)" }, title: { display: true, text: "", color: "#8a9bb5", font: { size: 10 } } },
     };
@@ -1682,7 +1768,7 @@
       options: {
         responsive: true, maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
-        plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
+        plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 10.5 }, boxWidth: 12 } } },
         scales,
       }
     });
