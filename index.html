@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RaceWeather">
+<meta name="theme-color" content="#0b0f17">
+<title>Race Weather Cockpit PRO</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #080c14;
+    --card: #111826;
+    --card-2: #192234;
+    --border: #243149;
+    --text: #e8effa;
+    --muted: #8a9bb5;
+    --accent: #38bdf8;
+    --strava: #fc4c02;
+    --head: #3b82f6;
+    --tail: #10b981;
+    --cross: #ef4444;
+    --warn: #f59e0b;
+    --ok: #22c55e;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: calc(48px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: rgba(11, 15, 23, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    gap: 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand-logo { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: #0b1322; flex-shrink: 0; object-fit: cover; }
+  header h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); font-weight: 700; }
+  .badge-best { background: rgba(34,197,94,0.2); color: #4ade80; border-color: rgba(34,197,94,0.45); }
+
+  .container { max-width: 1220px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .card-title { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.15); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #05131f; border-color: var(--accent); }
+  .btn-strava { background: var(--strava); color: #fff; border-color: var(--strava); }
+  .btn-purple { background: rgba(168,85,247,0.2); color: #d8b4fe; border-color: rgba(168,85,247,0.45); }
+  .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+  input, select {
+    background: #0b101b;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 9px;
+    border-radius: 8px;
+    font-size: 13px;
+    width: 100%;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; align-items: end; }
+  .physics-box { margin-top: 10px; padding: 11px; background: #0c121e; border: 1px solid var(--border); border-radius: 9px; }
+  .physics-head { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tab { padding: 6px 11px; font-size: 12px; font-weight: 700; border-radius: 7px; background: #0b101b; border: 1px solid var(--border); color: var(--muted); cursor: pointer; }
+  .tab.active { background: var(--accent); color: #05131f; border-color: var(--accent); }
+
+  .route-list { max-height: 230px; overflow-y: auto; display: grid; gap: 6px; margin-top: 8px; }
+  .route-item {
+    background: #0b101b;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    transition: 0.15s;
+  }
+  .route-item:hover { border-color: var(--accent); background: #132033; }
+  .route-meta { font-size: 11px; color: var(--muted); }
+
+  .drop-zone {
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    background: #0b101b;
+  }
+  .drop-zone.dragover { border-color: var(--accent); background: #132033; color: var(--text); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px; }
+  .kpi { background: #0b101b; border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; }
+  .kpi-label { font-size: 10.5px; color: var(--muted); margin-bottom: 2px; font-weight: 600; }
+  .kpi-val { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  .kpi-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
+  .pill-dry { background: rgba(34,197,94,0.18); color: #4ade80; }
+  .pill-damp { background: rgba(245,158,11,0.18); color: #fbbf24; }
+  .pill-wet { background: rgba(239,68,68,0.22); color: #f87171; }
+  .pill-head { background: rgba(59,130,246,0.22); color: #60a5fa; }
+  .pill-tail { background: rgba(16,185,129,0.22); color: #34d399; }
+  .pill-cross { background: rgba(239,68,68,0.22); color: #f87171; }
+  .pill-calm { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+
+  #map { height: 400px; border-radius: 10px; border: 1px solid var(--border); z-index: 1; }
+  .legend { display: flex; gap: 11px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  .chart-wrap { position: relative; height: 270px; width: 100%; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 700; background: #0e1522; position: sticky; top: 0; z-index: 2; }
+  .table-scroll { overflow-x: auto; max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+
+  .plan-card { background: #0b101b; border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; display: grid; gap: 6px; }
+  .plan-card h3 { font-size: 12px; color: var(--accent); font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+  .plan-line { font-size: 12px; color: var(--text); line-height: 1.45; }
+  .plan-line span { color: var(--muted); font-size: 11px; }
+
+  .alert-banner { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); color: #fecaca; border-radius: 9px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; }
+  .alert-banner.warn { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.45); color: #fde68a; }
+
+  .wind-bar { display: flex; height: 10px; border-radius: 6px; overflow: hidden; margin-top: 6px; background: #1f2937; }
+  .status-msg { font-size: 12px; color: var(--accent); padding: 8px 11px; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.25); border-radius: 8px; display: none; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; width: 100%; max-width: 460px; display: grid; gap: 12px; }
+  .wind-icon-wrap { display: flex; align-items: center; justify-content: center; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="icon.png" class="brand-logo" alt="RaceWeather">
+    <h1>Race Weather Cockpit <span class="badge">PRO v2</span></h1>
+  </div>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <span id="stravaUserBadge" class="badge hidden"></span>
+    <button class="btn btn-sm" id="openSettingsBtn">設定</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="statusBar" class="status-msg"></div>
+
+  <!-- 1. コース選択 -->
+  <div class="card">
+    <div class="card-title">
+      <span>1. コース選択（Strava / GPX / 保存済み / 共有）</span>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="activeCourseLabel" style="color:var(--accent); font-size:12px;">未選択</span>
+        <button class="btn btn-sm hidden" id="saveCurrentCourseBtn">★ 端末に保存</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="strava">Stravaマイコース</button>
+      <button class="tab" data-tab="gpx">GPX読み込み</button>
+      <button class="tab" data-tab="saved">保存済み (<span id="savedCount">0</span>)</button>
+      <button class="tab" data-tab="preset">共有レース / デモ</button>
+    </div>
+
+    <!-- Stravaタブ -->
+    <div id="tab-strava">
+      <div id="stravaDisconnected" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button class="btn btn-strava" id="stravaConnectBtn">Stravaと連携する</button>
+        <span style="font-size:11.5px; color:var(--muted);">※右上の「設定」からCloudflare Worker URLを登録してください</span>
+      </div>
+      <div id="stravaConnected" class="hidden">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="routeSearch" placeholder="Stravaコース名で検索..." style="flex:1; min-width:170px;">
+          <button class="btn btn-sm" id="reloadRoutesBtn">再取得</button>
+          <button class="btn btn-sm btn-danger" id="stravaLogoutBtn">解除</button>
+        </div>
+        <div id="stravaRouteList" class="route-list"></div>
+      </div>
+    </div>
+
+    <!-- GPXタブ -->
+    <div id="tab-gpx" class="hidden">
+      <div class="drop-zone" id="dropZone">
+        GPXファイルをドラッグ＆ドロップ、またはタップして選択<br>
+        <span style="font-size:11px;">JBCF / UCI公式GPX・Ride with GPS・Strava書き出しGPX対応（読込後に端末保存可能）</span>
+        <input type="file" id="gpxInput" accept=".gpx,application/gpx+xml" class="hidden">
+      </div>
+    </div>
+
+    <!-- 保存済みタブ -->
+    <div id="tab-saved" class="hidden">
+      <div id="savedCourseList" class="route-list"></div>
+    </div>
+
+    <!-- 共有レース / デモタブ -->
+    <div id="tab-preset" class="hidden">
+      <div id="repoPresetContainer" style="margin-bottom:10px;"></div>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:6px;">動作確認用デモコース（※実測コースではなく概略座標）</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-sm" id="loadDemo1Btn">デモ：白山麓ヒルクライム往復（約60km）</button>
+        <button class="btn btn-sm" id="loadDemo2Btn">デモ：10km周回ロードレース（5周）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 走行・物理・機材条件 -->
+  <div class="card">
+    <div class="card-title">
+      <span>2. スタート・ペース・機材パラメータ</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <select id="paceMode" style="width:auto; padding:4px 8px; font-size:12px;">
+          <option value="physics" selected>物理演算モード（W・CdA・実風速・空気密度）</option>
+          <option value="speed">平均速度モード（速度指定＋勾配補正）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="controls-grid">
+      <div>
+        <label>スタート日時</label>
+        <input type="datetime-local" id="startTime">
+      </div>
+      <div>
+        <label>周回数 (Laps)</label>
+        <input type="number" id="laps" value="1" min="1" max="30" step="1">
+      </div>
+      <div id="speedInputWrap" class="hidden">
+        <label>巡航平均速度 (km/h)</label>
+        <input type="number" id="avgSpeed" value="36" min="10" max="60" step="1">
+      </div>
+      <div>
+        <label>横風警戒しきい値 (m/s)</label>
+        <input type="number" id="crosswindThreshold" value="4.5" min="2" max="15" step="0.5">
+      </div>
+      <div>
+        <label>ドライ基準空気圧 F (bar)</label>
+        <input type="number" id="baseBarF" value="4.6" min="1.2" max="9.0" step="0.1">
+      </div>
+      <div>
+        <label>ドライ基準空気圧 R (bar)</label>
+        <input type="number" id="baseBarR" value="4.8" min="1.2" max="9.0" step="0.1">
+      </div>
+      <div>
+        <button class="btn btn-primary" id="runAnalysisBtn" style="width:100%;" disabled>気象＆戦術解析を実行</button>
+      </div>
+    </div>
+
+    <!-- 物理演算パラメータ -->
+    <div id="physicsParamsBox" class="physics-box">
+      <div class="physics-head">
+        <span>物理演算パラメータ（実空気密度 ρ × 勾配 × 相対風から区間速度・通過時刻・空力W増減を計算）</span>
+      </div>
+      <div class="controls-grid">
+        <div>
+          <label>体重 (kg)</label>
+          <input type="number" id="riderKg" value="68" min="35" max="120" step="0.5">
+        </div>
+        <div>
+          <label>バイク＋装備 (kg)</label>
+          <input type="number" id="bikeKg" value="7.8" min="5" max="20" step="0.1">
+        </div>
+        <div>
+          <label>目標平均出力 (W)</label>
+          <input type="number" id="targetWatts" value="235" min="80" max="500" step="5">
+        </div>
+        <div>
+          <label>CdA (m²)</label>
+          <input type="number" id="cda" value="0.295" min="0.18" max="0.50" step="0.005">
+        </div>
+        <div>
+          <label>転がり抵抗 Crr</label>
+          <input type="number" id="crr" value="0.0032" min="0.0018" max="0.015" step="0.0002">
+        </div>
+        <div>
+          <label>走行形態（ドラフティング）</label>
+          <select id="draftFactor">
+            <option value="0">単独走 / TT（空気抵抗 100%）</option>
+            <option value="0.25">小集団・逃げ（空気抵抗 -25%）</option>
+            <option value="0.40" selected>メイン集団（空気抵抗 -40%）</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 解析結果エリア -->
+  <div id="resultsArea" class="hidden" style="display:grid; gap:12px;">
+
+    <!-- 緊急アラート枠 -->
+    <div id="criticalAlerts" style="display:grid; gap:8px;"></div>
+
+    <!-- 3. KPIサマリー -->
+    <div class="card">
+      <div class="card-title">
+        <span>3. レース気象＆空力サマリー</span>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <span id="modelUsedBadge" class="badge"></span>
+          <button class="btn btn-sm btn-primary" id="copyBriefBtn">共有ブリーフィング</button>
+          <button class="btn btn-sm btn-purple" id="copyGeminiBtn">Gemini戦術相談用コピー</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div style="margin-top:11px;">
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); flex-wrap:wrap; gap:6px;">
+          <span id="windRatioText">風配比</span>
+          <span>青:向かい風 / 緑:追い風 / 赤:横風 / 灰:微風</span>
+        </div>
+        <div class="wind-bar" id="windBar"></div>
+      </div>
+    </div>
+
+    <!-- 4. 機材・ウェア・補給・ライト判定 -->
+    <div class="card">
+      <div class="card-title">4. プロ現場判定（機材・空気圧・ウェア・レンズ・補給・日没）</div>
+      <div class="grid-3" id="proDecisionGrid"></div>
+    </div>
+
+    <!-- 5 & 6. 地図＆標高プロファイル -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>5. コース風向・警戒マップ</span>
+          <select id="mapLapSelect" style="width:auto; padding:4px 8px; font-size:12px;"></select>
+        </div>
+        <div id="map"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--head)"></i>向かい風</span>
+          <span><i class="dot" style="background:var(--tail)"></i>追い風</span>
+          <span><i class="dot" style="background:var(--cross)"></i>横風警戒</span>
+          <span><i class="dot" style="background:#94a3b8"></i>微風</span>
+          <span><i class="dot" style="background:#f59e0b"></i>主要クライム頂上</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>6. 標高 × 気象＆空力タイムライン</span>
+          <select id="chartMetricSelect" style="width:auto; padding:4px 8px; font-size:12px;">
+            <option value="wind">相対風（向かい＋ / 追い−）&amp; 横風 (m/s)</option>
+            <option value="aero">空力ワット増減 (W) &amp; 実効ヨー角 (°)</option>
+            <option value="temp">気温 / 体感 / WBGT / 露点 (℃)</option>
+            <option value="rain">降水量 (mm/h) &amp; 確率 (%) &amp; UV指数</option>
+          </select>
+        </div>
+        <div class="chart-wrap"><canvas id="profileChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- 7. 主要クライム＆勝負所風向分析 -->
+    <div class="card" id="climbsCard">
+      <div class="card-title">7. 勝負所（主要クライム自動抽出 × 通過時の風・WBGT）</div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>区間 (距離)</th>
+              <th>通過予定</th>
+              <th>登坂長 / 標高差</th>
+              <th>平均勾配</th>
+              <th>頂上標高</th>
+              <th>気温 / WBGT</th>
+              <th>風速 (突風)</th>
+              <th>登坂中の相対風</th>
+            </tr>
+          </thead>
+          <tbody id="climbsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 8. 周回レース比較 -->
+    <div class="card hidden" id="lapCompareCard">
+      <div class="card-title">8. 周回レース変化比較（Lap 1 → 最終周）</div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Lap</th>
+              <th>通過時間帯</th>
+              <th>平均気温</th>
+              <th>最大WBGT</th>
+              <th>降水量 / 確率</th>
+              <th>平均風速 / 最大突風</th>
+              <th>平均向かい風</th>
+              <th>最大横風 / 警戒点数</th>
+            </tr>
+          </thead>
+          <tbody id="lapTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 9. スタート時刻シフト比較 -->
+    <div class="card">
+      <div class="card-title">9. スタート時刻シフト比較（-2h 〜 +3h / 最適時間自動ハイライト）</div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>出発時刻</th>
+              <th>終了予定</th>
+              <th>気温 (開始→最高)</th>
+              <th>最大WBGT</th>
+              <th>総降水 / 最大確率</th>
+              <th>路面</th>
+              <th>平均向かい風</th>
+              <th>最大横風 / 突風</th>
+              <th>総合評価</th>
+            </tr>
+          </thead>
+          <tbody id="shiftTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 10. 通過ポイント詳細ログ -->
+    <div class="card">
+      <div class="card-title">10. 通過ポイント詳細テレメトリログ</div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>通過時刻</th>
+              <th>距離 (Lap)</th>
+              <th>想定速度</th>
+              <th>標高 / 気圧</th>
+              <th>気温 (体感)</th>
+              <th>露点 / 湿度</th>
+              <th>WBGT</th>
+              <th>降水 (確率)</th>
+              <th>風速 (突風)</th>
+              <th>ヨー角 / 空力ΔW</th>
+              <th>相対風判定</th>
+            </tr>
+          </thead>
+          <tbody id="detailTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 設定モーダル -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <div style="font-size:15px; font-weight:800;">アプリ・Worker設定</div>
+    <div>
+      <label>Cloudflare Worker URL（Strava連携用・末尾スラッシュなし）</label>
+      <input type="url" id="workerUrlInput" placeholder="https://strava-weather-proxy.xxxx.workers.dev">
+    </div>
+    <div style="font-size:11px; color:var(--muted); background:#0b101b; padding:9px; border-radius:8px; border:1px solid var(--border);">
+      Strava API「Authorization Callback Domain」登録用ドメイン：<br>
+      <code id="currentDomainInfo" style="color:var(--accent); font-weight:700;"></code><br>
+      <span style="font-size:10px;">※現在のURL：<span id="currentUrlInfo"></span></span>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn btn-sm" id="closeSettingsBtn">閉じる</button>
+      <button class="btn btn-sm btn-primary" id="saveSettingsBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const LS_KEYS = {
+    worker: "rwc_worker_url",
+    auth: "rwc_strava_auth",
+    saved: "rwc_saved_courses_v2",
+    prefs: "rwc_user_prefs_v2",
+  };
+
+  const STATE = {
+    workerUrl: localStorage.getItem(LS_KEYS.worker) || "",
+    auth: JSON.parse(localStorage.getItem(LS_KEYS.auth) || "null"),
+    savedCourses: JSON.parse(localStorage.getItem(LS_KEYS.saved) || "[]"),
+    stravaRoutes: [],
+    rawPoints: [],
+    courseName: "",
+    courseDistKm: 0,
+    courseElevGain: 0,
+    analysis: null,
+    map: null,
+    mapLayers: [],
+    chart: null,
+  };
+
+  const $ = id => document.getElementById(id);
+
+  function init() {
+    restorePrefs();
+    setDefaultStartTime();
+    bindEvents();
+    $("currentDomainInfo").textContent = window.location.hostname || "(ローカルファイル)";
+    $("currentUrlInfo").textContent = window.location.origin + window.location.pathname;
+    $("workerUrlInput").value = STATE.workerUrl;
+    renderSavedCourses();
+    loadRepoPresets();
+    handleOAuthCallback();
+    updateStravaUI();
+    togglePaceModeUI();
+  }
+
+  function restorePrefs() {
+    const p = JSON.parse(localStorage.getItem(LS_KEYS.prefs) || "null");
+    if (!p) return;
+    ["paceMode","avgSpeed","crosswindThreshold","baseBarF","baseBarR","riderKg","bikeKg","targetWatts","cda","crr","draftFactor"].forEach(k => {
+      if (p[k] !== undefined && $(k)) $(k).value = p[k];
+    });
+  }
+
+  function savePrefs() {
+    const p = {};
+    ["paceMode","avgSpeed","crosswindThreshold","baseBarF","baseBarR","riderKg","bikeKg","targetWatts","cda","crr","draftFactor"].forEach(k => {
+      if ($(k)) p[k] = $(k).value;
+    });
+    localStorage.setItem(LS_KEYS.prefs, JSON.stringify(p));
+  }
+
+  function setDefaultStartTime() {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    d.setHours(8, 0, 0, 0);
+    const pad = n => String(n).padStart(2, "0");
+    $("startTime").value = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function showStatus(msg, isError = false) {
+    const el = $("statusBar");
+    el.textContent = msg;
+    el.style.display = "block";
+    el.style.color = isError ? "#fca5a5" : "#38bdf8";
+    el.style.background = isError ? "rgba(239,68,68,0.14)" : "rgba(56,189,248,0.1)";
+    el.style.borderColor = isError ? "rgba(239,68,68,0.35)" : "rgba(56,189,248,0.25)";
+  }
+  function hideStatus() { $("statusBar").style.display = "none"; }
+
+  function togglePaceModeUI() {
+    const isPhys = $("paceMode").value === "physics";
+    $("physicsParamsBox").classList.toggle("hidden", !isPhys);
+    $("speedInputWrap").classList.toggle("hidden", isPhys);
+  }
+
+  function bindEvents() {
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["strava", "gpx", "saved", "preset"].forEach(t => {
+          $("tab-" + t).classList.toggle("hidden", t !== target);
+        });
+      });
+    });
+
+    $("paceMode").onchange = () => { togglePaceModeUI(); savePrefs(); };
+    ["avgSpeed","crosswindThreshold","baseBarF","baseBarR","riderKg","bikeKg","targetWatts","cda","crr","draftFactor"].forEach(k => {
+      $(k).addEventListener("change", savePrefs);
+    });
+
+    $("openSettingsBtn").onclick = () => $("settingsModal").style.display = "flex";
+    $("closeSettingsBtn").onclick = () => $("settingsModal").style.display = "none";
+    $("saveSettingsBtn").onclick = () => {
+      const val = $("workerUrlInput").value.trim().replace(/\/+$/, "");
+      STATE.workerUrl = val;
+      localStorage.setItem(LS_KEYS.worker, val);
+      $("settingsModal").style.display = "none";
+      showStatus("Worker URLを保存しました。");
+    };
+
+    $("stravaConnectBtn").onclick = startStravaOAuth;
+    $("stravaLogoutBtn").onclick = () => {
+      STATE.auth = null;
+      localStorage.removeItem(LS_KEYS.auth);
+      updateStravaUI();
+      showStatus("Strava連携を解除しました。");
+    };
+    $("reloadRoutesBtn").onclick = fetchStravaRoutes;
+    $("routeSearch").oninput = renderStravaRouteList;
+
+    const dz = $("dropZone");
+    dz.onclick = () => $("gpxInput").click();
+    dz.ondragover = e => { e.preventDefault(); dz.classList.add("dragover"); };
+    dz.ondragleave = () => dz.classList.remove("dragover");
+    dz.ondrop = e => {
+      e.preventDefault(); dz.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) readGpxFile(e.dataTransfer.files[0]);
+    };
+    $("gpxInput").onchange = e => { if (e.target.files[0]) readGpxFile(e.target.files[0]); };
+
+    $("saveCurrentCourseBtn").onclick = saveCurrentCourseToLocal;
+    $("loadDemo1Btn").onclick = () => loadDemoCourse(1);
+    $("loadDemo2Btn").onclick = () => loadDemoCourse(2);
+
+    $("runAnalysisBtn").onclick = runWeatherAnalysis;
+    $("mapLapSelect").onchange = () => renderMap();
+    $("chartMetricSelect").onchange = () => renderChart();
+    $("copyBriefBtn").onclick = copyBriefing;
+    $("copyGeminiBtn").onclick = copyGeminiPrompt;
+  }
+
+  function compressPoints(pts, maxPts = 420) {
+    if (pts.length <= maxPts) {
+      return pts.map(p => [+p.lat.toFixed(5), +p.lon.toFixed(5), Math.round(p.ele)]);
+    }
+    const step = (pts.length - 1) / (maxPts - 1);
+    const out = [];
+    for (let i = 0; i < maxPts; i++) {
+      const p = pts[Math.round(i * step)];
+      out.push([+p.lat.toFixed(5), +p.lon.toFixed(5), Math.round(p.ele)]);
+    }
+    return out;
+  }
+
+  function saveCurrentCourseToLocal() {
+    if (!STATE.rawPoints.length) return;
+    const item = {
+      id: Date.now(),
+      name: STATE.courseName,
+      distKm: +STATE.courseDistKm.toFixed(1),
+      gain: Math.round(STATE.courseElevGain),
+      laps: parseInt($("laps").value, 10) || 1,
+      pts: compressPoints(STATE.rawPoints),
+    };
+    STATE.savedCourses = [item, ...STATE.savedCourses.filter(c => c.name !== item.name)].slice(0, 25);
+    try {
+      localStorage.setItem(LS_KEYS.saved, JSON.stringify(STATE.savedCourses));
+      renderSavedCourses();
+      showStatus(`「${item.name}」を端末に保存しました。`);
+    } catch (e) {
+      showStatus("保存容量上限に達しました。古いコースを削除してください。", true);
+    }
+  }
+
+  function renderSavedCourses() {
+    $("savedCount").textContent = STATE.savedCourses.length;
+    const el = $("savedCourseList");
+    if (!STATE.savedCourses.length) {
+      el.innerHTML = `<div style="font-size:12px; color:var(--muted); padding:8px;">保存済みコースはありません。StravaやGPXを読み込んだ後「★ 端末に保存」を押すと登録できます。</div>`;
+      return;
+    }
+    el.innerHTML = "";
+    STATE.savedCourses.forEach(c => {
+      const div = document.createElement("div");
+      div.className = "route-item";
+      div.innerHTML = `
+        <div style="cursor:pointer; flex:1;">
+          <div style="font-size:13px; font-weight:700;">${escapeHtml(c.name)}</div>
+          <div class="route-meta">${c.distKm} km / +${c.gain} m（標準 ${c.laps}周）</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm load-btn">読込</button>
+          <button class="btn btn-sm btn-danger del-btn">削除</button>
+        </div>
+      `;
+      div.querySelector(".load-btn").onclick = () => {
+        const pts = c.pts.map(a => ({ lat: a[0], lon: a[1], ele: a[2] }));
+        $("laps").value = c.laps || 1;
+        setCourseData(pts, c.name);
+      };
+      div.querySelector(".del-btn").onclick = () => {
+        STATE.savedCourses = STATE.savedCourses.filter(x => x.id !== c.id);
+        localStorage.setItem(LS_KEYS.saved, JSON.stringify(STATE.savedCourses));
+        renderSavedCourses();
+      };
+      el.appendChild(div);
+    });
+  }
+
+  async function loadRepoPresets() {
+    const container = $("repoPresetContainer");
+    try {
+      const res = await fetch("courses/index.json", { cache: "no-store" });
+      if (!res.ok) return;
+      const list = await res.json();
+      if (!Array.isArray(list) || !list.length) return;
+      container.innerHTML = `<div style="font-size:11px; color:var(--accent); font-weight:700; margin-bottom:6px;">リポジトリ共有レースコース（courses/）</div>`;
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "display:flex; gap:8px; flex-wrap:wrap;";
+      list.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "btn btn-sm";
+        btn.textContent = item.name;
+        btn.onclick = async () => {
+          try {
+            showStatus(`共有GPX「${item.name}」を取得中...`);
+            const gRes = await fetch(`courses/${item.file}`);
+            if (!gRes.ok) throw new Error("GPXファイルが見つかりません");
+            const txt = await gRes.text();
+            if (item.defaultLaps) $("laps").value = item.defaultLaps;
+            parseAndSetGpx(txt, item.name);
+          } catch (e) {
+            showStatus("共有GPX読込エラー: " + e.message, true);
+          }
+        };
+        wrap.appendChild(btn);
+      });
+      container.appendChild(wrap);
+    } catch (_) {}
+  }
+
+  async function startStravaOAuth() {
+    if (!STATE.workerUrl) {
+      $("settingsModal").style.display = "flex";
+      showStatus("先にCloudflare Worker URLを設定してください。", true);
+      return;
+    }
+    try {
+      showStatus("Strava認証準備中...");
+      const res = await fetch(`${STATE.workerUrl}/config`);
+      const cfg = await res.json();
+      if (!cfg.client_id) throw new Error("Workerからclient_idを取得できません");
+      const redirectUri = encodeURIComponent(window.location.origin + window.location.pathname);
+      window.location.href = `https://www.strava.com/oauth/authorize?client_id=${cfg.client_id}&response_type=code&redirect_uri=${redirectUri}&scope=read,read_all&approval_prompt=auto`;
+    } catch (err) {
+      showStatus("Strava認証開始エラー: " + err.message, true);
+    }
+  }
+
+  async function handleOAuthCallback() {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    if (!code) return;
+    window.history.replaceState({}, document.title, window.location.pathname);
+    if (!STATE.workerUrl) { showStatus("Worker URL未設定のため認証完了できません。", true); return; }
+    try {
+      showStatus("Stravaトークン取得中...");
+      const res = await fetch(`${STATE.workerUrl}/auth/token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.access_token) throw new Error(data.message || "認証に失敗しました");
+      STATE.auth = {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        expires_at: data.expires_at,
+        athlete_id: data.athlete?.id,
+        athlete_name: `${data.athlete?.firstname || ""} ${data.athlete?.lastname || ""}`.trim(),
+      };
+      localStorage.setItem(LS_KEYS.auth, JSON.stringify(STATE.auth));
+      updateStravaUI();
+      showStatus("Strava連携完了。マイコース一覧を読み込み中...");
+      fetchStravaRoutes();
+    } catch (err) {
+      showStatus("Strava認証エラー: " + err.message, true);
+    }
+  }
+
+  async function ensureValidToken() {
+    if (!STATE.auth) throw new Error("Strava未連携");
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (STATE.auth.expires_at > nowSec + 120) return STATE.auth.access_token;
+    const res = await fetch(`${STATE.workerUrl}/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: STATE.auth.refresh_token }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) throw new Error("トークン更新失敗。再連携してください。");
+    STATE.auth.access_token = data.access_token;
+    STATE.auth.refresh_token = data.refresh_token;
+    STATE.auth.expires_at = data.expires_at;
+    localStorage.setItem(LS_KEYS.auth, JSON.stringify(STATE.auth));
+    return STATE.auth.access_token;
+  }
+
+  function updateStravaUI() {
+    const connected = !!STATE.auth;
+    $("stravaDisconnected").classList.toggle("hidden", connected);
+    $("stravaConnected").classList.toggle("hidden", !connected);
+    const badge = $("stravaUserBadge");
+    if (connected) {
+      badge.textContent = `Strava: ${STATE.auth.athlete_name || "ON"}`;
+      badge.classList.remove("hidden");
+      if (!STATE.stravaRoutes.length) fetchStravaRoutes();
+    } else {
+      badge.classList.add("hidden");
+    }
+  }
+
+  async function fetchStravaRoutes() {
+    try {
+      showStatus("Stravaマイコース一覧を取得中...");
+      const token = await ensureValidToken();
+      const res = await fetch(`${STATE.workerUrl}/api/routes?athlete_id=${STATE.auth.athlete_id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok || !Array.isArray(data)) throw new Error(data.message || "取得失敗");
+      STATE.stravaRoutes = data;
+      renderStravaRouteList();
+      hideStatus();
+    } catch (err) {
+      showStatus("Strava取得エラー: " + err.message, true);
+    }
+  }
+
+  function renderStravaRouteList() {
+    const q = $("routeSearch").value.trim().toLowerCase();
+    const listEl = $("stravaRouteList");
+    const filtered = STATE.stravaRoutes.filter(r => (r.name || "").toLowerCase().includes(q));
+    if (!filtered.length) {
+      listEl.innerHTML = `<div style="font-size:12px; color:var(--muted); padding:8px;">一致するコースがありません</div>`;
+      return;
+    }
+    listEl.innerHTML = "";
+    filtered.forEach(r => {
+      const div = document.createElement("div");
+      div.className = "route-item";
+      const distKm = ((r.distance || 0) / 1000).toFixed(1);
+      const gain = Math.round(r.elevation_gain || 0);
+      div.innerHTML = `
+        <div style="cursor:pointer; flex:1;">
+          <div style="font-size:13px; font-weight:700;">${escapeHtml(r.name)}</div>
+          <div class="route-meta">${distKm} km / +${gain} m</div>
+        </div>
+        <button class="btn btn-sm">読込</button>
+      `;
+      div.onclick = () => loadStravaRouteGpx(r);
+      listEl.appendChild(div);
+    });
+  }
+
+  async function loadStravaRouteGpx(route) {
+    try {
+      showStatus(`「${route.name}」のGPXを取得中...`);
+      const token = await ensureValidToken();
+      const routeId = route.id_str || route.id;
+      const res = await fetch(`${STATE.workerUrl}/api/routes/${routeId}/gpx`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error("GPX取得エラー (" + res.status + ")");
+      parseAndSetGpx(await res.text(), route.name);
+    } catch (err) {
+      showStatus("Strava GPX取得エラー: " + err.message, true);
+    }
+  }
+
+  function readGpxFile(file) {
+    const reader = new FileReader();
+    reader.onload = e => parseAndSetGpx(e.target.result, file.name.replace(/\.gpx$/i, ""));
+    reader.readAsText(file);
+  }
+
+  function parseAndSetGpx(xmlText, fallbackName) {
+    const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+    const trkpts = Array.from(doc.querySelectorAll("trkpt"));
+    const pts = trkpts.length ? trkpts : Array.from(doc.querySelectorAll("rtept"));
+    if (pts.length < 2) { showStatus("有効なGPX座標が見つかりません。", true); return; }
+    const nameEl = doc.querySelector("trk > name") || doc.querySelector("metadata > name");
+    const name = fallbackName || (nameEl ? nameEl.textContent.trim() : "GPXコース");
+    const parsed = [];
+    for (const p of pts) {
+      const lat = parseFloat(p.getAttribute("lat"));
+      const lon = parseFloat(p.getAttribute("lon"));
+      const eleNode = p.querySelector("ele");
+      const ele = eleNode ? parseFloat(eleNode.textContent) : 0;
+      if (!isNaN(lat) && !isNaN(lon)) parsed.push({ lat, lon, ele: isNaN(ele) ? 0 : ele });
+    }
+    setCourseData(parsed, name);
+  }
+
+  function setCourseData(points, name) {
+    const smoothed = points.map((p, i) => {
+      if (i === 0 || i === points.length - 1) return { ...p };
+      return { ...p, ele: (points[i-1].ele + p.ele + points[i+1].ele) / 3 };
+    });
+    let totalKm = 0, gain = 0;
+    for (let i = 1; i < smoothed.length; i++) {
+      totalKm += haversineKm(smoothed[i-1].lat, smoothed[i-1].lon, smoothed[i].lat, smoothed[i].lon);
+      const de = smoothed[i].ele - smoothed[i-1].ele;
+      if (de > 0) gain += de;
+    }
+    STATE.rawPoints = smoothed;
+    STATE.courseName = name;
+    STATE.courseDistKm = totalKm;
+    STATE.courseElevGain = gain;
+    $("activeCourseLabel").textContent = `${name}（1周 ${totalKm.toFixed(1)}km / +${Math.round(gain)}m）`;
+    $("saveCurrentCourseBtn").classList.remove("hidden");
+    $("runAnalysisBtn").disabled = false;
+    showStatus(`コース読込完了：「${name}」。条件を確認して解析を実行してください。`);
+  }
+
+  function loadDemoCourse(type) {
+    if (type === 1) {
+      const anchors = [
+        [36.512, 136.565, 25], [36.480, 136.590, 55], [36.445, 136.615, 130],
+        [36.410, 136.630, 230], [36.365, 136.640, 365], [36.310, 136.645, 510],
+        [36.365, 136.640, 365], [36.410, 136.630, 230], [36.445, 136.615, 130],
+        [36.480, 136.590, 55], [36.512, 136.565, 25]
+      ];
+      $("laps").value = 1;
+      setCourseData(interpolateAnchors(anchors, 14), "デモ：白山麓ヒルクライム往復");
+    } else {
+      const anchors = [
+        [36.530, 136.550, 15], [36.548, 136.572, 22], [36.558, 136.560, 115],
+        [36.550, 136.533, 45], [36.535, 136.530, 18], [36.530, 136.550, 15]
+      ];
+      $("laps").value = 5;
+      setCourseData(interpolateAnchors(anchors, 16), "デモ：10km周回ロードレース");
+    }
+  }
+
+  function interpolateAnchors(anchors, steps) {
+    const out = [];
+    for (let i = 0; i < anchors.length - 1; i++) {
+      const a = anchors[i], b = anchors[i+1];
+      for (let s = 0; s < steps; s++) {
+        const t = s / steps;
+        out.push({ lat: a[0]+(b[0]-a[0])*t, lon: a[1]+(b[1]-a[1])*t, ele: a[2]+(b[2]-a[2])*t });
+      }
+    }
+    const last = anchors[anchors.length - 1];
+    out.push({ lat: last[0], lon: last[1], ele: last[2] });
+    return out;
+  }
+
+  const toRad = d => d * Math.PI / 180;
+  const toDeg = r => r * 180 / Math.PI;
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  function calcBearing(lat1, lon1, lat2, lon2) {
+    const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
+    const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) - Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
+    return (toDeg(Math.atan2(y, x)) + 360) % 360;
+  }
+
+  function calcAirDensity(tempC, rhPct, pressureHpa) {
+    const T = tempC + 273.15;
+    const es = 6.1078 * Math.pow(10, (7.5 * tempC) / (tempC + 237.3));
+    const pv = (rhPct / 100) * es * 100;
+    const pTotal = (pressureHpa || 1013.25) * 100;
+    const pd = Math.max(10000, pTotal - pv);
+    return (pd / (287.058 * T)) + (pv / (461.495 * T));
+  }
+
+  function solveBikeSpeedMs({ watts, totalMassKg, cdaEff, crr, gradeFrac, rho, headwindMs, maxSpeedMs = 19.5 }) {
+    const g = 9.80665;
+    const pWheel = watts * 0.97;
+    const theta = Math.atan(gradeFrac);
+    const fGravRoll = totalMassKg * g * (Math.sin(theta) + crr * Math.cos(theta));
+
+    const powerRequired = (v) => {
+      const vAir = v + headwindMs;
+      const fAero = 0.5 * rho * cdaEff * vAir * Math.abs(vAir);
+      return (fGravRoll + fAero) * v;
+    };
+
+    if (powerRequired(maxSpeedMs) <= pWheel) return maxSpeedMs;
+    let lo = 1.4, hi = maxSpeedMs;
+    for (let iter = 0; iter < 24; iter++) {
+      const mid = (lo + hi) * 0.5;
+      if (powerRequired(mid) < pWheel) lo = mid; else hi = mid;
+    }
+    return (lo + hi) * 0.5;
+  }
+
+  function buildBaseTrack(rawPts, laps, cfg) {
+    const track = [];
+    let cumKm = 0, cumSec = 0;
+    const totalMass = cfg.riderKg + cfg.bikeKg;
+    const cdaEff = cfg.cda * (1 - cfg.draft);
+
+    for (let lap = 1; lap <= laps; lap++) {
+      for (let i = 0; i < rawPts.length; i++) {
+        if (lap > 1 && i === 0) continue;
+        const p = rawPts[i];
+        let segKm = 0, bearing = 0, grade = 0, speedKmh = cfg.avgSpeed;
+        if (track.length > 0) {
+          const prev = track[track.length - 1];
+          segKm = haversineKm(prev.lat, prev.lon, p.lat, p.lon);
+          bearing = segKm > 0.001 ? calcBearing(prev.lat, prev.lon, p.lat, p.lon) : prev.bearing;
+          grade = segKm > 0.008 ? Math.max(-0.18, Math.min(0.22, (p.ele - prev.ele) / (segKm * 1000))) : 0;
+
+          if (cfg.paceMode === "physics") {
+            const vMs = solveBikeSpeedMs({
+              watts: cfg.watts, totalMassKg: totalMass, cdaEff, crr: cfg.crr,
+              gradeFrac: grade, rho: 1.225, headwindMs: 0
+            });
+            speedKmh = vMs * 3.6;
+          } else {
+            const gPct = grade * 100;
+            if (gPct > 1) speedKmh = Math.max(cfg.avgSpeed * 0.35, cfg.avgSpeed / (1 + gPct * 0.14));
+            else if (gPct < -1) speedKmh = Math.min(cfg.avgSpeed * 1.38, cfg.avgSpeed * (1 + Math.min(Math.abs(gPct), 8) * 0.05));
+          }
+          cumKm += segKm;
+          cumSec += (segKm / speedKmh) * 3600;
+        }
+        track.push({ lat: p.lat, lon: p.lon, ele: p.ele, distKm: cumKm, segKm, grade, sec: cumSec, speedKmh, bearing, lap });
+      }
+    }
+    if (track.length > 1) track[0].bearing = track[1].bearing;
+    return track;
+  }
+
+  function sampleTrackPoints(track, maxSamples = 30) {
+    if (track.length <= maxSamples) return track.map(p => ({ ...p }));
+    const totalKm = track[track.length - 1].distKm;
+    const samples = [{ ...track[0] }];
+    const stepKm = totalKm / (maxSamples - 1);
+    let nextKm = stepKm;
+    for (let i = 1; i < track.length - 1; i++) {
+      if (track[i].distKm >= nextKm) {
+        samples.push({ ...track[i] });
+        nextKm += stepKm;
+      }
+    }
+    samples.push({ ...track[track.length - 1] });
+    return samples;
+  }
+
+  function detectClimbs(rawPts) {
+    const pts = [];
+    let dist = 0;
+    for (let i = 0; i < rawPts.length; i++) {
+      if (i > 0) dist += haversineKm(rawPts[i-1].lat, rawPts[i-1].lon, rawPts[i].lat, rawPts[i].lon);
+      pts.push({ ...rawPts[i], distKm: dist });
+    }
+    const climbs = [];
+    let inClimb = false, startIdx = 0, peakIdx = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const dKm = pts[i].distKm - pts[i-1].distKm;
+      const g = dKm > 0.003 ? (pts[i].ele - pts[i-1].ele) / (dKm * 1000) : 0;
+      if (!inClimb) {
+        if (g >= 0.025) { inClimb = true; startIdx = i - 1; peakIdx = i; }
+      } else {
+        if (pts[i].ele >= pts[peakIdx].ele) peakIdx = i;
+        if (pts[peakIdx].ele - pts[i].ele > 15 || i === pts.length - 1) {
+          const gain = pts[peakIdx].ele - pts[startIdx].ele;
+          const lenKm = pts[peakIdx].distKm - pts[startIdx].distKm;
+          const avgGrade = lenKm > 0.05 ? (gain / (lenKm * 1000)) * 100 : 0;
+          if (gain >= 35 && lenKm >= 0.4 && avgGrade >= 2.2) {
+            climbs.push({
+              startKm: pts[startIdx].distKm,
+              endKm: pts[peakIdx].distKm,
+              lenKm, gain, avgGrade,
+              peakEle: pts[peakIdx].ele,
+              peakLat: pts[peakIdx].lat,
+              peakLon: pts[peakIdx].lon,
+            });
+          }
+          inClimb = false;
+        }
+      }
+    }
+    return climbs.slice(0, 8);
+  }
+
+  async function fetchWeatherForSamples(samples) {
+    const lats = samples.map(s => s.lat.toFixed(4)).join(",");
+    const lons = samples.map(s => s.lon.toFixed(4)).join(",");
+    const common = `latitude=${lats}&longitude=${lons}&timezone=Asia%2FTokyo&wind_speed_unit=ms&forecast_days=14&past_days=1`;
+    const jmaVars = "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,shortwave_radiation,cloud_cover,surface_pressure";
+    const bestVars = "temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,precipitation,precipitation_probability,wind_speed_10m,wind_direction_10m,wind_gusts_10m,shortwave_radiation,cloud_cover,surface_pressure,uv_index";
+
+    const [jmaRes, bestRes] = await Promise.all([
+      fetch(`https://api.open-meteo.com/v1/forecast?${common}&hourly=${jmaVars}&models=jma_seamless`).then(r => r.json()),
+      fetch(`https://api.open-meteo.com/v1/forecast?${common}&hourly=${bestVars}&daily=sunrise,sunset`).then(r => r.json()),
+    ]);
+    return {
+      jmaArr: Array.isArray(jmaRes) ? jmaRes : [jmaRes],
+      bestArr: Array.isArray(bestRes) ? bestRes : [bestRes],
+    };
+  }
+
+  function extractWeatherAtTime(jmaObj, bestObj, targetDate) {
+    const pad = n => String(n).padStart(2, "0");
+    const d = new Date(targetDate.getTime() + 30 * 60000);
+    const key = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`;
+    const bTimes = bestObj.hourly?.time || [];
+    const idx = bTimes.indexOf(key);
+    if (idx === -1) return null;
+
+    const jIdx = (jmaObj.hourly?.time || []).indexOf(key);
+    const pick = (varName, preferJma = true) => {
+      if (preferJma && jIdx !== -1 && jmaObj.hourly?.[varName]?.[jIdx] != null) {
+        return { val: jmaObj.hourly[varName][jIdx], src: "JMA" };
+      }
+      return { val: bestObj.hourly?.[varName]?.[idx] ?? 0, src: "ECMWF" };
+    };
+
+    const temp = pick("temperature_2m", true);
+    const rh = pick("relative_humidity_2m", true);
+    const rain = pick("precipitation", true);
+    const windSpd = pick("wind_speed_10m", true);
+    const windDir = pick("wind_direction_10m", true);
+    const rad = pick("shortwave_radiation", true);
+    const cloud = pick("cloud_cover", true);
+    const press = pick("surface_pressure", true);
+
+    const gust = pick("wind_gusts_10m", false).val;
+    const apparent = pick("apparent_temperature", false).val;
+    const dew = pick("dew_point_2m", false).val;
+    const rainProb = pick("precipitation_probability", false).val;
+    const uv = pick("uv_index", false).val;
+
+    const srKw = (rad.val || 0) / 1000;
+    const Ta = temp.val, RH = rh.val, ws = Math.max(0.5, windSpd.val);
+    const wbgt = 0.735 * Ta + 0.0374 * RH + 0.00292 * Ta * RH + 7.619 * srKw - 4.557 * (srKw ** 2) - 0.0572 * ws - 4.064;
+    const rho = calcAirDensity(Ta, RH, press.val || 1013.25);
+
+    return {
+      timeKey: key, temp: Ta, apparent, rh: RH, dew, rain: rain.val, rainProb,
+      windSpd: windSpd.val, windDir: windDir.val, gust: Math.max(gust, windSpd.val),
+      rad: rad.val, cloud: cloud.val, press: press.val || 1013.25, uv, rho,
+      wbgt: Math.round(wbgt * 10) / 10, model: temp.src,
+    };
+  }
+
+  function getSunTimesForDate(bestObj, dateObj) {
+    const pad = n => String(n).padStart(2, "0");
+    const dayKey = `${dateObj.getFullYear()}-${pad(dateObj.getMonth()+1)}-${pad(dateObj.getDate())}`;
+    const days = bestObj.daily?.time || [];
+    const idx = days.indexOf(dayKey);
+    if (idx === -1) return null;
+    return {
+      sunrise: new Date(bestObj.daily.sunrise[idx]),
+      sunset: new Date(bestObj.daily.sunset[idx]),
+    };
+  }
+
+  function checkPreRaceSurface(jmaStart, bestStart, startDate, startWx) {
+    let preRain = 0;
+    for (let h = 1; h <= 3; h++) {
+      const w = extractWeatherAtTime(jmaStart, bestStart, new Date(startDate.getTime() - h * 3600000));
+      if (w) preRain += w.rain;
+    }
+    if (startWx.rain >= 0.5 || preRain >= 2.0) return { status: "WET", label: "WET（完全ウェット）", preRain };
+    if (startWx.rain >= 0.1 || preRain >= 0.3) return { status: "DAMP", label: "DAMP（濡れ残存・日陰注意）", preRain };
+    return { status: "DRY", label: "DRY（ドライ路面）", preRain };
+  }
+
+  function calcRelativeWind(courseBearing, windFromDeg, windSpd, crossThresh, bikeSpeedMs, rho, cdaEff) {
+    const diffRad = toRad(windFromDeg - courseBearing);
+    const headComponent = windSpd * Math.cos(diffRad);
+    const crossComponent = windSpd * Math.sin(diffRad);
+    const absCross = Math.abs(crossComponent);
+
+    const appHead = Math.max(0.5, bikeSpeedMs + headComponent);
+    const yawDeg = toDeg(Math.atan2(absCross, appHead));
+
+    const pAeroNoWind = 0.5 * rho * cdaEff * (bikeSpeedMs ** 3);
+    const vAir = bikeSpeedMs + headComponent;
+    const pAeroWind = 0.5 * rho * cdaEff * vAir * Math.abs(vAir) * bikeSpeedMs;
+    const aeroDeltaW = pAeroWind - pAeroNoWind;
+
+    let type = "calm", label = "微風";
+    if (windSpd >= 1.5) {
+      if (absCross >= crossThresh || (absCross >= Math.abs(headComponent) && absCross >= 2.5)) {
+        type = "cross";
+        label = crossComponent > 0 ? "右横風" : "左横風";
+      } else if (headComponent > 0) {
+        type = "head"; label = "向かい風";
+      } else {
+        type = "tail"; label = "追い風";
+      }
+    }
+    return { headComponent, crossComponent, absCross, yawDeg, aeroDeltaW, type, label, isEchelonRisk: absCross >= crossThresh };
+  }
+
+  function evaluateScenario(samples, jmaArr, bestArr, startDate, cfg) {
+    const totalMass = cfg.riderKg + cfg.bikeKg;
+    const cdaEff = cfg.cda * (1 - cfg.draft);
+    const rows = [];
+    let cumSec = 0;
+
+    for (let i = 0; i < samples.length; i++) {
+      const s = samples[i];
+      const estDate = new Date(startDate.getTime() + (i === 0 ? 0 : (cfg.paceMode === "physics" ? cumSec : s.sec) * 1000));
+      const wx = extractWeatherAtTime(jmaArr[i], bestArr[i], estDate);
+      if (!wx) return null;
+
+      let segSpeedKmh = s.speedKmh;
+      if (i > 0) {
+        const segKm = s.distKm - samples[i-1].distKm;
+        const avgGrade = segKm > 0.01 ? Math.max(-0.18, Math.min(0.22, (s.ele - samples[i-1].ele) / (segKm * 1000))) : 0;
+        const diffRad = toRad(wx.windDir - s.bearing);
+        const headMs = wx.windSpd * Math.cos(diffRad);
+
+        if (cfg.paceMode === "physics") {
+          const maxMs = wx.rain >= 0.3 ? 16.0 : 19.5;
+          const vMs = solveBikeSpeedMs({
+            watts: cfg.watts, totalMassKg: totalMass, cdaEff, crr: cfg.crr,
+            gradeFrac: avgGrade, rho: wx.rho, headwindMs: headMs, maxSpeedMs: maxMs
+          });
+          segSpeedKmh = vMs * 3.6;
+          cumSec += (segKm / segSpeedKmh) * 3600;
+        } else {
+          cumSec = s.sec;
+        }
+      }
+
+      const passDate = new Date(startDate.getTime() + cumSec * 1000);
+      const finalWx = extractWeatherAtTime(jmaArr[i], bestArr[i], passDate) || wx;
+      const rel = calcRelativeWind(s.bearing, finalWx.windDir, finalWx.windSpd, cfg.crossThresh, segSpeedKmh / 3.6, finalWx.rho, cdaEff);
+
+      rows.push({ ...s, speedKmh: segSpeedKmh, sec: cumSec, passDate, wx: finalWx, rel });
+    }
+
+    const totalKm = rows[rows.length - 1].distKm;
+    const durH = Math.max(0.1, cumSec / 3600);
+    const actualAvgKmh = totalKm / durH;
+
+    const temps = rows.map(r => r.wx.temp);
+    const wbgts = rows.map(r => r.wx.wbgt);
+    const dews = rows.map(r => r.wx.dew);
+    const gusts = rows.map(r => r.wx.gust);
+    const yaws = rows.map(r => r.rel.yawDeg);
+    const crossArr = rows.map(r => r.rel.absCross);
+    const rhos = rows.map(r => r.wx.rho);
+    const rads = rows.map(r => r.wx.rad);
+    const uvs = rows.map(r => r.wx.uv);
+    const clouds = rows.map(r => r.wx.cloud);
+
+    const rainSum = rows.reduce((a, r) => a + r.wx.rain, 0);
+    const maxRainProb = Math.max(...rows.map(r => r.wx.rainProb));
+    const avgHead = rows.reduce((a, r) => a + r.rel.headComponent, 0) / rows.length;
+    const avgAeroDeltaW = rows.reduce((a, r) => a + r.rel.aeroDeltaW, 0) / rows.length;
+    const echelonCount = rows.filter(r => r.rel.isEchelonRisk).length;
+
+    const counts = { head: 0, tail: 0, cross: 0, calm: 0 };
+    rows.forEach(r => counts[r.rel.type]++);
+    const n = rows.length;
+    const surface = checkPreRaceSurface(jmaArr[0], bestArr[0], startDate, rows[0].wx);
+    const sun = getSunTimesForDate(bestArr[0], startDate);
+
+    let lightStatus = { level: "ok", text: "日中走行（デイライト推奨）" };
+    if (sun) {
+      const endMs = rows[rows.length - 1].passDate.getTime();
+      const startMs = startDate.getTime();
+      const preDawn = startMs < sun.sunrise.getTime();
+      const afterSunset = endMs > sun.sunset.getTime();
+      const dusk = endMs > (sun.sunset.getTime() - 30 * 60000);
+      if (preDawn || afterSunset) {
+        lightStatus = { level: "danger", text: `夜間走行あり（日出 ${fmtTime(sun.sunrise)} / 日没 ${fmtTime(sun.sunset)}）→ 前後ライト必須` };
+      } else if (dusk) {
+        lightStatus = { level: "warn", text: `薄暮時間帯に掛かる（日没 ${fmtTime(sun.sunset)}）→ 前後ライト携行必須` };
+      } else {
+        lightStatus = { level: "ok", text: `日中完結（日出 ${fmtTime(sun.sunrise)} / 日没 ${fmtTime(sun.sunset)}）` };
+      }
+    }
+
+    const riskScore =
+      (rainSum * 18) +
+      (maxRainProb * 0.25) +
+      (surface.status === "WET" ? 25 : surface.status === "DAMP" ? 10 : 0) +
+      (Math.max(0, Math.max(...wbgts) - 24) * 6) +
+      (Math.max(0, Math.max(...crossArr) - 3.5) * 5) +
+      (lightStatus.level === "danger" ? 25 : lightStatus.level === "warn" ? 10 : 0);
+
+    return {
+      startDate,
+      endDate: rows[rows.length - 1].passDate,
+      durH, totalKm, actualAvgKmh, rows, sun, lightStatus, riskScore,
+      stats: {
+        startTemp: rows[0].wx.temp,
+        minTemp: Math.min(...temps),
+        maxTemp: Math.max(...temps),
+        endTemp: rows[rows.length - 1].wx.temp,
+        maxWbgt: Math.max(...wbgts),
+        avgWbgt: wbgts.reduce((a,b)=>a+b,0)/n,
+        maxDew: Math.max(...dews),
+        maxGust: Math.max(...gusts),
+        maxCross: Math.max(...crossArr),
+        maxYaw: Math.max(...yaws),
+        avgRho: rhos.reduce((a,b)=>a+b,0)/n,
+        maxRad: Math.max(...rads),
+        avgCloud: clouds.reduce((a,b)=>a+b,0)/n,
+        maxUv: Math.max(...uvs),
+        rainSum, maxRainProb, avgHead, avgAeroDeltaW, echelonCount,
+        headPct: Math.round((counts.head / n) * 100),
+        tailPct: Math.round((counts.tail / n) * 100),
+        crossPct: Math.round((counts.cross / n) * 100),
+        surface,
+        modelLabel: rows.some(r => r.wx.model === "JMA") ? "JMA優先 + ECMWF補完" : "ECMWF/Global（4日先以降）",
+      }
+    };
+  }
+
+  function buildProDecisions(sc, cfg) {
+    const s = sc.stats;
+
+    let rimRec = "50〜65mm ディープリム OK";
+    let rimNote = "横風・突風リスク低く、空力優先セッティングが有利。";
+    if (s.maxGust >= 11 || s.maxCross >= 6.5 || s.maxYaw >= 18) {
+      rimRec = "35mm以下 ロー〜セミハイト推奨";
+      rimNote = `強横風(${s.maxCross.toFixed(1)}m/s)・突風(${s.maxGust.toFixed(1)}m/s)・最大ヨー角${s.maxYaw.toFixed(0)}°。フロントの安定性とエシュロン位置取り最優先。`;
+    } else if (s.maxGust >= 8 || s.maxCross >= 4.5 || s.maxYaw >= 12) {
+      rimRec = "40〜50mm ミドル〜オールラウンド推奨";
+      rimNote = `横風警戒${s.echelonCount}箇所。横風に強い最新ワイドプロファイルなら45〜50mm運用可、集団前方風上側をキープ。`;
+    }
+
+    let barDelta = 0;
+    let tireNote = "ドライ標準セッティング（転がり抵抗最小化）。";
+    if (s.surface.status === "WET" || s.rainSum >= 1.5) {
+      barDelta = -0.35;
+      tireNote = "ウェットグリップ＆耐パンク優先。通常より -0.3〜0.4 bar 減圧推奨。";
+    } else if (s.surface.status === "DAMP" || s.maxRainProb >= 45) {
+      barDelta = -0.2;
+      tireNote = "日陰の濡れ・通り雨想定で -0.2 bar の安全マージン確保。";
+    }
+    const recF = Math.max(1.2, cfg.baseBarF + barDelta).toFixed(2);
+    const recR = Math.max(1.2, cfg.baseBarR + barDelta).toFixed(2);
+    const tempSwing = s.maxTemp - s.startTemp;
+    const pressureDriftNote = tempSwing >= 10 ? ` ※気温差+${tempSwing.toFixed(0)}℃で走行中に約+0.15bar内圧上昇見込み` : "";
+
+    let wear = "";
+    if (s.minTemp < 7) wear = "冬用サーマルビブ＋防風ジャケット＋冬グローブ＋シューズカバー";
+    else if (s.minTemp < 13) wear = "起毛長袖または半袖＋アーム/ニーウォーマー＋防風ジレ";
+    else if (s.minTemp < 18) wear = "半袖＋薄手ベース＋防風ジレ（スタート待機・下りの冷え対策）";
+    else wear = "メッシュベース＋軽量半袖ジャージ（放熱最優先）";
+    if (s.rainSum >= 1.0 || s.maxRainProb >= 60) wear += " ＋ ポケッタブルレインシェル";
+
+    let lens = "ハイコントラスト（ローズ/ピンク系）";
+    if (sc.lightStatus.level === "danger") lens = "クリアレンズ（夜間/日出前対応）";
+    else if (s.surface.status === "WET" || s.avgCloud >= 75 || sc.lightStatus.level === "warn") lens = "クリア または 調光（低照度・濡れ路面視認性重視）";
+    else if (s.maxRad >= 650 || s.maxUv >= 6) lens = "ダークスモーク / ミラー（強日射・UV対策）";
+
+    const workFactor = cfg.paceMode === "physics" ? (cfg.watts / 220) : (cfg.avgSpeed / 35);
+    const sweatLh = Math.min(2.2, Math.max(0.45, (0.55 + Math.max(0, s.avgWbgt - 15) * 0.075) * workFactor));
+    const fluidMlH = Math.round(Math.min(1100, Math.max(400, sweatLh * 780)) / 50) * 50;
+    const totalBottles = Math.max(1, Math.ceil((fluidMlH * sc.durH) / 500));
+    const sodiumMgH = s.maxWbgt >= 26 || s.maxDew >= 20 ? "700〜1000 mg/h" : s.maxWbgt >= 21 ? "500〜700 mg/h" : "300〜500 mg/h";
+    const carbGH = sc.durH >= 2.5 ? "75〜90 g/h（複数糖質）" : sc.durH >= 1.2 ? "60〜75 g/h" : "30〜45 g/h";
+    const cooling = s.maxWbgt >= 27 ? "必須（アイススラリー・氷嚢・掛け水）" : s.maxWbgt >= 24 ? "推奨（冷ボトル＋後半掛け水）" : "不要";
+
+    return {
+      rimRec, rimNote, recF, recR, tireNote, pressureDriftNote,
+      wear, lens, sweatLh: sweatLh.toFixed(2), fluidMlH, totalBottles, sodiumMgH, carbGH, cooling
+    };
+  }
+
+  async function runWeatherAnalysis() {
+    if (STATE.rawPoints.length < 2) return;
+    const startVal = $("startTime").value;
+    if (!startVal) { showStatus("スタート日時を入力してください。", true); return; }
+
+    savePrefs();
+    const startDate = new Date(startVal);
+    const cfg = {
+      paceMode: $("paceMode").value,
+      laps: Math.max(1, parseInt($("laps").value, 10) || 1),
+      avgSpeed: Math.max(10, parseFloat($("avgSpeed").value) || 36),
+      crossThresh: Math.max(1.5, parseFloat($("crosswindThreshold").value) || 4.5),
+      baseBarF: parseFloat($("baseBarF").value) || 4.6,
+      baseBarR: parseFloat($("baseBarR").value) || 4.8,
+      riderKg: parseFloat($("riderKg").value) || 68,
+      bikeKg: parseFloat($("bikeKg").value) || 7.8,
+      watts: parseFloat($("targetWatts").value) || 235,
+      cda: parseFloat($("cda").value) || 0.295,
+      crr: parseFloat($("crr").value) || 0.0032,
+      draft: parseFloat($("draftFactor").value) || 0,
+    };
+
+    try {
+      $("runAnalysisBtn").disabled = true;
+      showStatus("コース物理計算＆Open-Meteo（JMA＋ECMWF＋日出没）取得中...");
+
+      const baseTrack = buildBaseTrack(STATE.rawPoints, cfg.laps, cfg);
+      const samples = sampleTrackPoints(baseTrack, 30);
+      const { jmaArr, bestArr } = await fetchWeatherForSamples(samples);
+
+      const main = evaluateScenario(samples, jmaArr, bestArr, startDate, cfg);
+      if (!main) throw new Error("指定日時は予報取得範囲外です（過去1日〜14日以内で指定してください）。");
+
+      const pro = buildProDecisions(main, cfg);
+      const climbsRaw = detectClimbs(STATE.rawPoints);
+      const climbs = climbsRaw.map(c => {
+        const midKm = (c.startKm + c.endKm) * 0.5;
+        let nearest = main.rows[0], bestDiff = Infinity;
+        for (const r of main.rows) {
+          if (r.lap !== 1) continue;
+          const d = Math.abs(r.distKm - midKm);
+          if (d < bestDiff) { bestDiff = d; nearest = r; }
+        }
+        return { ...c, sample: nearest };
+      });
+
+      const shifts = [-2, -1, 0, 1, 2, 3].map(h => {
+        const d = new Date(startDate.getTime() + h * 3600000);
+        return { offsetH: h, sc: evaluateScenario(samples, jmaArr, bestArr, d, cfg) };
+      }).filter(x => x.sc);
+
+      STATE.analysis = { main, pro, climbs, shifts, cfg };
+      renderAllResults();
+      hideStatus();
+    } catch (err) {
+      showStatus("解析エラー: " + err.message, true);
+    } finally {
+      $("runAnalysisBtn").disabled = false;
+    }
+  }
+
+  function renderAllResults() {
+    $("resultsArea").classList.remove("hidden");
+    renderAlerts();
+    renderKPIs();
+    renderProDecisions();
+    populateLapSelector();
+    renderMap();
+    renderChart();
+    renderClimbsTable();
+    renderLapTable();
+    renderShiftTable();
+    renderDetailTable();
+  }
+
+  function renderAlerts() {
+    const { main } = STATE.analysis;
+    const s = main.stats;
+    const alerts = [];
+    if (main.lightStatus.level !== "ok") {
+      alerts.push({ cls: main.lightStatus.level === "warn" ? "warn" : "", txt: `💡【ライト警告】${main.lightStatus.text}` });
+    }
+    if (s.maxWbgt >= 28) {
+      alerts.push({ cls: "", txt: `🔥【厳重警戒・暑熱】最大WBGT ${s.maxWbgt.toFixed(1)}℃ / 最大露点 ${s.maxDew.toFixed(1)}℃。深部体温上昇・熱中症リスク極高。プレクーリングと給水計画を最優先。` });
+    }
+    if (s.maxGust >= 11 || s.maxCross >= 6.5) {
+      alerts.push({ cls: "", txt: `💨【強風・横風警報】最大突風 ${s.maxGust.toFixed(1)}m/s・最大横風 ${s.maxCross.toFixed(1)}m/s（最大ヨー角 ${s.maxYaw.toFixed(0)}°）。ディープリムはフロント煽り注意・エシュロン警戒。` });
+    }
+    if (s.surface.status === "WET" || s.rainSum >= 2.0) {
+      alerts.push({ cls: "warn", txt: `🌧【ウェット路面警告】スタート前3h降水 ${s.surface.preRain.toFixed(1)}mm / 走行中計 ${s.rainSum.toFixed(1)}mm。減圧・ブレーキ制動距離・白線スリップに警戒。` });
+    }
+    $("criticalAlerts").innerHTML = alerts.map(a => `<div class="alert-banner ${a.cls}">${a.txt}</div>`).join("");
+  }
+
+  function renderKPIs() {
+    const { main, cfg } = STATE.analysis;
+    const s = main.stats;
+    $("modelUsedBadge").textContent = s.modelLabel;
+    const surfClass = s.surface.status === "DRY" ? "pill-dry" : s.surface.status === "DAMP" ? "pill-damp" : "pill-wet";
+    const wbgtColor = s.maxWbgt >= 28 ? "var(--cross)" : s.maxWbgt >= 25 ? "var(--warn)" : "var(--ok)";
+    const aeroColor = s.avgAeroDeltaW > 8 ? "var(--head)" : s.avgAeroDeltaW < -8 ? "var(--tail)" : "var(--text)";
+
+    $("kpiGrid").innerHTML = `
+      <div class="kpi">
+        <div class="kpi-label">所要時間 / 想定アベレージ</div>
+        <div class="kpi-val">${fmtTime(main.startDate)} → ${fmtTime(main.endDate)}</div>
+        <div class="kpi-sub">${main.totalKm.toFixed(1)}km / 平均 ${main.actualAvgKmh.toFixed(1)}km/h（${cfg.paceMode === "physics" ? `${cfg.watts}W物理計算` : "速度指定"}）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">気温（開始 → 最高 / 最低）</div>
+        <div class="kpi-val">${s.startTemp.toFixed(1)}℃ → ${s.maxTemp.toFixed(1)}℃</div>
+        <div class="kpi-sub">最低 ${s.minTemp.toFixed(1)}℃ / ゴール ${s.endTemp.toFixed(1)}℃</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">最大WBGT / 最大露点</div>
+        <div class="kpi-val" style="color:${wbgtColor}">${s.maxWbgt.toFixed(1)}℃</div>
+        <div class="kpi-sub">露点 ${s.maxDew.toFixed(1)}℃ / 最大UV ${s.maxUv.toFixed(1)}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">路面 / 降水リスク</div>
+        <div class="kpi-val"><span class="pill ${surfClass}">${s.surface.status}</span></div>
+        <div class="kpi-sub">先行3h ${s.surface.preRain.toFixed(1)}mm / 走行計 ${s.rainSum.toFixed(1)}mm（最大${s.maxRainProb}%）</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">最大横風 / 最大突風 / ヨー角</div>
+        <div class="kpi-val" style="color:${s.echelonCount ? 'var(--cross)' : 'var(--text)'}">${s.maxCross.toFixed(1)} / ${s.maxGust.toFixed(1)} m/s</div>
+        <div class="kpi-sub">最大ヨー角 ${s.maxYaw.toFixed(1)}° / 警戒点 ${s.echelonCount}箇所</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">空力ペナルティ / 空気密度 ρ</div>
+        <div class="kpi-val" style="color:${aeroColor}">${s.avgAeroDeltaW >= 0 ? "+" : ""}${Math.round(s.avgAeroDeltaW)} W</div>
+        <div class="kpi-sub">平均 ρ = ${s.avgRho.toFixed(3)} kg/m³（標準1.225比 ${((s.avgRho/1.225 - 1)*100).toFixed(1)}%）</div>
+      </div>
+    `;
+
+    $("windRatioText").textContent = `風配比：向かい ${s.headPct}% / 追い ${s.tailPct}% / 横風 ${s.crossPct}%（平均向かい風 ${s.avgHead >= 0 ? "+" : ""}${s.avgHead.toFixed(1)} m/s）`;
+    const calmPct = Math.max(0, 100 - s.headPct - s.tailPct - s.crossPct);
+    $("windBar").innerHTML = `
+      <div style="width:${s.headPct}%; background:var(--head);"></div>
+      <div style="width:${s.tailPct}%; background:var(--tail);"></div>
+      <div style="width:${s.crossPct}%; background:var(--cross);"></div>
+      <div style="width:${calmPct}%; background:#64748b;"></div>
+    `;
+  }
+
+  function renderProDecisions() {
+    const { main, pro } = STATE.analysis;
+    $("proDecisionGrid").innerHTML = `
+      <div class="plan-card">
+        <h3><span>⚙ ホイール＆タイヤ空気圧</span></h3>
+        <div class="plan-line"><strong>フロントリム：</strong>${pro.rimRec}<br><span>${pro.rimNote}</span></div>
+        <div class="plan-line"><strong>推奨空気圧：</strong>F ${pro.recF} bar / R ${pro.recR} bar<br><span>${pro.tireNote}${pro.pressureDriftNote}</span></div>
+      </div>
+      <div class="plan-card">
+        <h3><span>🕶 ウェア・レンズ・ライト</span></h3>
+        <div class="plan-line"><strong>ウェア：</strong>${pro.wear}</div>
+        <div class="plan-line"><strong>レンズ：</strong>${pro.lens}</div>
+        <div class="plan-line"><strong>日出/日没：</strong>${main.lightStatus.text}</div>
+      </div>
+      <div class="plan-card">
+        <h3><span>💧 補給・暑熱マネジメント</span></h3>
+        <div class="plan-line"><strong>推定発汗 / 給水：</strong>${pro.sweatLh} L/h → 目安 <strong>${pro.fluidMlH} ml/h</strong>（計 ${pro.totalBottles}本/500ml）</div>
+        <div class="plan-line"><strong>電解質 / 糖質：</strong>Na ${pro.sodiumMgH} / 糖質 ${pro.carbGH}</div>
+        <div class="plan-line"><strong>プレクーリング：</strong>${pro.cooling}</div>
+      </div>
+    `;
+  }
+
+  function populateLapSelector() {
+    const sel = $("mapLapSelect");
+    const laps = STATE.analysis.cfg.laps;
+    sel.innerHTML = `<option value="all">全周回表示</option>`;
+    if (laps > 1) {
+      for (let i = 1; i <= laps; i++) sel.innerHTML += `<option value="${i}">Lap ${i} のみ</option>`;
+    }
+  }
+
+  function renderMap() {
+    if (!STATE.map) {
+      STATE.map = L.map("map");
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+        attribution: "&copy; OpenStreetMap &copy; CARTO", maxZoom: 18,
+      }).addTo(STATE.map);
+    }
+    STATE.mapLayers.forEach(l => STATE.map.removeLayer(l));
+    STATE.mapLayers = [];
+
+    const lapFilter = $("mapLapSelect").value;
+    const rows = STATE.analysis.main.rows.filter(r => lapFilter === "all" || r.lap === Number(lapFilter));
+    if (!rows.length) return;
+
+    const baseLine = L.polyline(STATE.rawPoints.map(p => [p.lat, p.lon]), { color: "#475569", weight: 3, opacity: 0.55 }).addTo(STATE.map);
+    STATE.mapLayers.push(baseLine);
+
+    const colorMap = { head: "#3b82f6", tail: "#10b981", cross: "#ef4444", calm: "#94a3b8" };
+    for (let i = 0; i < rows.length - 1; i++) {
+      if (rows[i].lap !== rows[i+1].lap) continue;
+      const seg = L.polyline([[rows[i].lat, rows[i].lon], [rows[i+1].lat, rows[i+1].lon]], {
+        color: colorMap[rows[i].rel.type],
+        weight: rows[i].rel.isEchelonRisk ? 6 : 4,
+        opacity: 0.92,
+      }).addTo(STATE.map);
+      STATE.mapLayers.push(seg);
+    }
+
+    const step = Math.max(1, Math.floor(rows.length / 14));
+    rows.forEach((r, idx) => {
+      if (idx % step !== 0 && idx !== rows.length - 1 && !r.rel.isEchelonRisk) return;
+      const blowToDeg = (r.wx.windDir + 180) % 360;
+      const col = colorMap[r.rel.type];
+      const icon = L.divIcon({
+        className: "wind-icon-wrap",
+        html: `<div style="transform:rotate(${blowToDeg}deg); width:22px; height:22px; display:flex; align-items:center; justify-content:center; background:rgba(8,12,20,0.88); border:1.5px solid ${col}; border-radius:50%; color:${col}; font-size:13px; font-weight:900;">↑</div>`,
+        iconSize: [22, 22], iconAnchor: [11, 11],
+      });
+      const marker = L.marker([r.lat, r.lon], { icon }).addTo(STATE.map);
+      marker.bindPopup(`
+        <div style="color:#111; font-size:12px; line-height:1.45;">
+          <strong>${fmtTime(r.passDate)}</strong>（${r.distKm.toFixed(1)}km / L${r.lap} / ${r.speedKmh.toFixed(1)}km/h）<br>
+          気温 ${r.wx.temp.toFixed(1)}℃ / WBGT ${r.wx.wbgt.toFixed(1)}℃ / 降水 ${r.wx.rain.toFixed(1)}mm(${r.wx.rainProb}%)<br>
+          風 ${r.wx.windSpd.toFixed(1)}m/s（突風 ${r.wx.gust.toFixed(1)}）→ <b>${r.rel.label}</b><br>
+          ヨー角 ${r.rel.yawDeg.toFixed(1)}° / 空力ΔW ${r.rel.aeroDeltaW >= 0 ? "+" : ""}${Math.round(r.rel.aeroDeltaW)}W
+        </div>
+      `);
+      STATE.mapLayers.push(marker);
+    });
+
+    STATE.analysis.climbs.forEach((c, idx) => {
+      const m = L.circleMarker([c.peakLat, c.peakLon], {
+        radius: 6, color: "#080c14", weight: 2, fillColor: "#f59e0b", fillOpacity: 1
+      }).addTo(STATE.map);
+      m.bindPopup(`<div style="color:#111; font-size:12px;"><strong>Climb #${idx+1} 頂上 (${Math.round(c.peakEle)}m)</strong><br>${c.lenKm.toFixed(1)}km / +${Math.round(c.gain)}m (${c.avgGrade.toFixed(1)}%)<br>相対風：${c.sample.rel.label} (${c.sample.wx.windSpd.toFixed(1)}m/s)</div>`);
+      STATE.mapLayers.push(m);
+    });
+
+    STATE.map.fitBounds(baseLine.getBounds(), { padding: [24, 24] });
+  }
+
+  function renderChart() {
+    const mode = $("chartMetricSelect").value;
+    const rows = STATE.analysis.main.rows;
+    const labels = rows.map(r => `${r.distKm.toFixed(0)}km (${fmtTime(r.passDate)})`);
+    const datasets = [{
+      label: "標高 (m)", data: rows.map(r => Math.round(r.ele)), yAxisID: "yElev", type: "line",
+      fill: true, backgroundColor: "rgba(148,163,184,0.14)", borderColor: "rgba(148,163,184,0.4)",
+      borderWidth: 1, pointRadius: 0, order: 10
+    }];
+
+    let yTitle = "";
+    const scales = {
+      x: { ticks: { color: "#8a9bb5", maxTicksLimit: 7, font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.04)" } },
+      yElev: { position: "right", ticks: { color: "#64748b", font: { size: 10 } }, grid: { display: false }, title: { display: true, text: "標高(m)", color: "#64748b", font: { size: 10 } } },
+      yVal: { position: "left", ticks: { color: "#e8effa", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.06)" }, title: { display: true, text: "", color: "#8a9bb5", font: { size: 10 } } },
+    };
+
+    if (mode === "wind") {
+      yTitle = "風速 (m/s)";
+      datasets.push(
+        { label: "向かい(+) / 追い(-) m/s", data: rows.map(r => +r.rel.headComponent.toFixed(1)), yAxisID: "yVal", borderColor: "#38bdf8", borderWidth: 2, tension: 0.25 },
+        { label: "横風成分 (m/s)", data: rows.map(r => +r.rel.absCross.toFixed(1)), yAxisID: "yVal", borderColor: "#ef4444", borderWidth: 2, tension: 0.25 }
+      );
+    } else if (mode === "aero") {
+      yTitle = "空力ΔW / ヨー角(°)";
+      datasets.push(
+        { label: "風による空力ΔW (+抵抗増)", data: rows.map(r => Math.round(r.rel.aeroDeltaW)), yAxisID: "yVal", borderColor: "#a855f7", borderWidth: 2, tension: 0.25 },
+        { label: "実効ヨー角 (°)", data: rows.map(r => +r.rel.yawDeg.toFixed(1)), yAxisID: "yVal", borderColor: "#f59e0b", borderDash: [4,4], borderWidth: 2, tension: 0.25 }
+      );
+    } else if (mode === "temp") {
+      yTitle = "温度 (℃)";
+      datasets.push(
+        { label: "気温 (℃)", data: rows.map(r => +r.wx.temp.toFixed(1)), yAxisID: "yVal", borderColor: "#f59e0b", borderWidth: 2, tension: 0.25 },
+        { label: "WBGT (℃)", data: rows.map(r => +r.wx.wbgt.toFixed(1)), yAxisID: "yVal", borderColor: "#ef4444", borderDash: [4,4], borderWidth: 2, tension: 0.25 },
+        { label: "露点 (℃)", data: rows.map(r => +r.wx.dew.toFixed(1)), yAxisID: "yVal", borderColor: "#10b981", borderWidth: 1.5, tension: 0.25 },
+        { label: "体感 (℃)", data: rows.map(r => +r.wx.apparent.toFixed(1)), yAxisID: "yVal", borderColor: "#38bdf8", borderWidth: 1.5, tension: 0.25 }
+      );
+    } else {
+      yTitle = "降水量(mm/h) / UV";
+      scales.yProb = { position: "right", min: 0, max: 100, display: false };
+      datasets.push(
+        { label: "降水量 (mm/h)", data: rows.map(r => +r.wx.rain.toFixed(1)), yAxisID: "yVal", type: "bar", backgroundColor: "rgba(56,189,248,0.6)" },
+        { label: "UV指数", data: rows.map(r => +r.wx.uv.toFixed(1)), yAxisID: "yVal", borderColor: "#f59e0b", borderWidth: 1.8, tension: 0.25 },
+        { label: "降水確率 (%)", data: rows.map(r => r.wx.rainProb), yAxisID: "yProb", borderColor: "#a855f7", borderWidth: 2, tension: 0.25 }
+      );
+    }
+    scales.yVal.title.text = yTitle;
+
+    if (STATE.chart) STATE.chart.destroy();
+    STATE.chart = new Chart($("profileChart"), {
+      type: "line",
+      data: { labels, datasets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
+        scales,
+      }
+    });
+  }
+
+  function renderClimbsTable() {
+    const climbs = STATE.analysis.climbs;
+    const tbody = $("climbsTableBody");
+    if (!climbs.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="color:var(--muted);">主要クライム（標高差35m以上・平均2.2%以上）は検出されませんでした（平坦・高速コース）。</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = climbs.map((c, idx) => {
+      const r = c.sample;
+      const pClass = `pill-${r.rel.type}`;
+      return `
+        <tr>
+          <td><strong>#${idx+1}</strong> ${c.startKm.toFixed(1)} → ${c.endKm.toFixed(1)}km</td>
+          <td>${fmtTime(r.passDate)}</td>
+          <td>${c.lenKm.toFixed(1)}km / +${Math.round(c.gain)}m</td>
+          <td>${c.avgGrade.toFixed(1)}%</td>
+          <td>${Math.round(c.peakEle)}m</td>
+          <td>${r.wx.temp.toFixed(1)}℃ / ${r.wx.wbgt.toFixed(1)}℃</td>
+          <td>${r.wx.windSpd.toFixed(1)} (${r.wx.gust.toFixed(1)}) m/s</td>
+          <td><span class="pill ${pClass}">${r.rel.label} (${r.rel.headComponent >= 0 ? "+" : ""}${r.rel.headComponent.toFixed(1)}m/s)</span></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderLapTable() {
+    const laps = STATE.analysis.cfg.laps;
+    const card = $("lapCompareCard");
+    if (laps <= 1) { card.classList.add("hidden"); return; }
+    card.classList.remove("hidden");
+
+    const rows = STATE.analysis.main.rows;
+    const html = [];
+    for (let l = 1; l <= laps; l++) {
+      const lr = rows.filter(r => r.lap === l);
+      if (!lr.length) continue;
+      const avgT = lr.reduce((a,r)=>a+r.wx.temp,0)/lr.length;
+      const maxW = Math.max(...lr.map(r=>r.wx.wbgt));
+      const rain = lr.reduce((a,r)=>a+r.wx.rain,0);
+      const prob = Math.max(...lr.map(r=>r.wx.rainProb));
+      const avgWs = lr.reduce((a,r)=>a+r.wx.windSpd,0)/lr.length;
+      const maxG = Math.max(...lr.map(r=>r.wx.gust));
+      const avgH = lr.reduce((a,r)=>a+r.rel.headComponent,0)/lr.length;
+      const maxC = Math.max(...lr.map(r=>r.rel.absCross));
+      const ech = lr.filter(r=>r.rel.isEchelonRisk).length;
+      html.push(`
+        <tr>
+          <td><strong>Lap ${l}</strong></td>
+          <td>${fmtTime(lr[0].passDate)}〜${fmtTime(lr[lr.length-1].passDate)}</td>
+          <td>${avgT.toFixed(1)}℃</td>
+          <td>${maxW.toFixed(1)}℃</td>
+          <td>${rain.toFixed(1)}mm / ${prob}%</td>
+          <td>${avgWs.toFixed(1)} / ${maxG.toFixed(1)} m/s</td>
+          <td>${avgH >= 0 ? "+" : ""}${avgH.toFixed(1)} m/s</td>
+          <td>${maxC.toFixed(1)} m/s (${ech}点)</td>
+        </tr>
+      `);
+    }
+    $("lapTableBody").innerHTML = html.join("");
+  }
+
+  function renderShiftTable() {
+    const shifts = STATE.analysis.shifts;
+    const minRisk = Math.min(...shifts.map(x => x.sc.riskScore));
+    $("shiftTableBody").innerHTML = shifts.map(({ offsetH, sc }) => {
+      const s = sc.stats;
+      const isBase = offsetH === 0;
+      const isBest = sc.riskScore === minRisk;
+      const tag = isBase ? "基準" : `${offsetH > 0 ? "+" : ""}${offsetH}h`;
+      const surfClass = s.surface.status === "DRY" ? "pill-dry" : s.surface.status === "DAMP" ? "pill-damp" : "pill-wet";
+      return `
+        <tr style="${isBase ? 'background:rgba(56,189,248,0.1); font-weight:700;' : ''}">
+          <td>${fmtTime(sc.startDate)} (${tag})</td>
+          <td>${fmtTime(sc.endDate)}</td>
+          <td>${s.startTemp.toFixed(1)}℃ → ${s.maxTemp.toFixed(1)}℃</td>
+          <td>${s.maxWbgt.toFixed(1)}℃</td>
+          <td>${s.rainSum.toFixed(1)}mm / ${s.maxRainProb}%</td>
+          <td><span class="pill ${surfClass}">${s.surface.status}</span></td>
+          <td>${s.avgHead >= 0 ? "+" : ""}${s.avgHead.toFixed(1)} m/s</td>
+          <td>${s.maxCross.toFixed(1)} / ${s.maxGust.toFixed(1)} m/s</td>
+          <td>${isBest ? '<span class="badge badge-best">BEST</span>' : `リスク ${Math.round(sc.riskScore)}`}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderDetailTable() {
+    $("detailTableBody").innerHTML = STATE.analysis.main.rows.map(r => {
+      const pClass = `pill-${r.rel.type}`;
+      return `
+        <tr>
+          <td>${fmtTime(r.passDate)}</td>
+          <td>${r.distKm.toFixed(1)}km (L${r.lap})</td>
+          <td>${r.speedKmh.toFixed(1)} km/h</td>
+          <td>${Math.round(r.ele)}m / ${Math.round(r.wx.press)}hPa</td>
+          <td>${r.wx.temp.toFixed(1)}℃ (${r.wx.apparent.toFixed(1)}℃)</td>
+          <td>${r.wx.dew.toFixed(1)}℃ / ${Math.round(r.wx.rh)}%</td>
+          <td>${r.wx.wbgt.toFixed(1)}℃</td>
+          <td>${r.wx.rain.toFixed(1)}mm (${r.wx.rainProb}%)</td>
+          <td>${r.wx.windSpd.toFixed(1)} (${r.wx.gust.toFixed(1)}) m/s</td>
+          <td>${r.rel.yawDeg.toFixed(1)}° / ${r.rel.aeroDeltaW >= 0 ? "+" : ""}${Math.round(r.rel.aeroDeltaW)}W</td>
+          <td><span class="pill ${pClass}">${r.rel.label}${r.rel.isEchelonRisk ? " ⚠" : ""}</span></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function copyBriefing() {
+    const { main, pro, climbs, cfg } = STATE.analysis;
+    const s = main.stats;
+    const ech = main.rows.filter(r => r.rel.isEchelonRisk).map(r => `${r.distKm.toFixed(0)}km(L${r.lap}:${r.rel.label}${r.rel.absCross.toFixed(1)}m/s)`).slice(0, 5);
+    const text = [
+      `【レース気象ブリーフィング】${STATE.courseName}`,
+      `日時：${fmtDateTime(main.startDate)} 〜 ${fmtTime(main.endDate)}（${main.totalKm.toFixed(1)}km / ${cfg.laps}周 / 想定${main.actualAvgKmh.toFixed(1)}km/h）`,
+      `予報：${s.modelLabel} / ${main.lightStatus.text}`,
+      ``,
+      `■ 路面・降水・空気圧目安`,
+      `・路面：${s.surface.label}（先行3h ${s.surface.preRain.toFixed(1)}mm / 走行計 ${s.rainSum.toFixed(1)}mm・最大${s.maxRainProb}%）`,
+      `・空気圧目安：F ${pro.recF} bar / R ${pro.recR} bar`,
+      ``,
+      `■ 風・空力・ホイール`,
+      `・風配比：向かい${s.headPct}% / 追い${s.tailPct}% / 横風${s.crossPct}%（平均向かい風 ${s.avgHead >= 0 ? "+" : ""}${s.avgHead.toFixed(1)}m/s / 空力ΔW ${s.avgAeroDeltaW >= 0 ? "+" : ""}${Math.round(s.avgAeroDeltaW)}W）`,
+      `・最大横風 ${s.maxCross.toFixed(1)}m/s / 最大突風 ${s.maxGust.toFixed(1)}m/s / 最大ヨー角 ${s.maxYaw.toFixed(1)}°`,
+      `・推奨フロントリム：${pro.rimRec}`,
+      `・横風警戒（${s.echelonCount}箇所）：${ech.length ? ech.join("、") : "特になし"}`,
+      ``,
+      `■ 温熱・ウェア・補給`,
+      `・気温：開始${s.startTemp.toFixed(1)}℃ / 最低${s.minTemp.toFixed(1)}℃ / 最高${s.maxTemp.toFixed(1)}℃ / 終了${s.endTemp.toFixed(1)}℃`,
+      `・最大WBGT ${s.maxWbgt.toFixed(1)}℃ / 最大露点 ${s.maxDew.toFixed(1)}℃`,
+      `・ウェア：${pro.wear}`,
+      `・レンズ：${pro.lens}`,
+      `・給水/補給：${pro.fluidMlH}ml/h（計${pro.totalBottles}本） / Na ${pro.sodiumMgH} / 糖質 ${pro.carbGH} / プレクーリング：${pro.cooling}`,
+      climbs.length ? `\n■ 主要クライム通過時の風\n` + climbs.map((c,i)=>`・#${i+1} ${c.startKm.toFixed(1)}-${c.endKm.toFixed(1)}km (+${Math.round(c.gain)}m/${c.avgGrade.toFixed(1)}%): ${c.sample.rel.label} ${c.sample.wx.windSpd.toFixed(1)}m/s`).join("\n") : ""
+    ].filter(Boolean).join("\n");
+
+    navigator.clipboard.writeText(text).then(() => showStatus("チーム共有ブリーフィングをコピーしました。"));
+  }
+
+  function copyGeminiPrompt() {
+    const { main, pro, climbs, cfg } = STATE.analysis;
+    const s = main.stats;
+    const sampleSummary = main.rows.filter((_, i) => i % Math.max(1, Math.floor(main.rows.length / 10)) === 0 || i === main.rows.length - 1)
+      .map(r => `${fmtTime(r.passDate)} ${r.distKm.toFixed(1)}km(L${r.lap}) 標高${Math.round(r.ele)}m ${r.speedKmh.toFixed(1)}km/h 気温${r.wx.temp.toFixed(1)}℃ WBGT${r.wx.wbgt.toFixed(1)}℃ 降水${r.wx.rain.toFixed(1)}mm(${r.wx.rainProb}%) 風${r.wx.windSpd.toFixed(1)}(G${r.wx.gust.toFixed(1)})m/s ${r.rel.label} ヨー${r.rel.yawDeg.toFixed(0)}° ΔW${Math.round(r.rel.aeroDeltaW)}W`)
+      .join("\n");
+
+    const prompt = [
+      `以下のレース気象・空力・物理シミュレーション結果をもとに、機材最終判断・展開予測・勝負所の位置取り・補給＆ペース戦略をプロ視点で提案してほしい。`,
+      ``,
+      `【レース概要】${STATE.courseName}`,
+      `・日時：${fmtDateTime(main.startDate)} 〜 ${fmtTime(main.endDate)}（${main.totalKm.toFixed(1)}km / ${cfg.laps}周 / 平均${main.actualAvgKmh.toFixed(1)}km/h）`,
+      `・計算条件：${cfg.paceMode === "physics" ? `体重${cfg.riderKg}kg+バイク${cfg.bikeKg}kg / ${cfg.watts}W / CdA${cfg.cda} / Crr${cfg.crr} / ドラフト-${Math.round(cfg.draft*100)}%` : `速度${cfg.avgSpeed}km/h`}`,
+      `・気象モデル：${s.modelLabel} / 平均空気密度ρ=${s.avgRho.toFixed(3)}kg/m³`,
+      `・路面：${s.surface.label}（先行3h ${s.surface.preRain.toFixed(1)}mm / 走行計 ${s.rainSum.toFixed(1)}mm / 最大確率${s.maxRainProb}%）`,
+      `・温熱：気温 ${s.startTemp.toFixed(1)}→${s.maxTemp.toFixed(1)}℃(最低${s.minTemp.toFixed(1)}℃) / 最大WBGT ${s.maxWbgt.toFixed(1)}℃ / 露点 ${s.maxDew.toFixed(1)}℃`,
+      `・風/空力：向かい${s.headPct}% 追い${s.tailPct}% 横風${s.crossPct}% / 最大横風${s.maxCross.toFixed(1)}m/s 突風${s.maxGust.toFixed(1)}m/s 最大ヨー${s.maxYaw.toFixed(1)}° / 平均空力ΔW ${Math.round(s.avgAeroDeltaW)}W`,
+      `・アプリ推奨案：リム=${pro.rimRec} / 空気圧 F${pro.recF} R${pro.recR}bar / 給水${pro.fluidMlH}ml/h`,
+      climbs.length ? `・主要クライム：\n` + climbs.map((c,i)=>`  #${i+1} ${c.startKm.toFixed(1)}-${c.endKm.toFixed(1)}km(${c.lenKm.toFixed(1)}km/+${Math.round(c.gain)}m/${c.avgGrade.toFixed(1)}%) 通過${fmtTime(c.sample.passDate)} ${c.sample.rel.label}${c.sample.wx.windSpd.toFixed(1)}m/s WBGT${c.sample.wx.wbgt.toFixed(1)}℃`).join("\n") : `・主要クライム：なし`,
+      ``,
+      `【主要通過ポイント抜粋】`,
+      sampleSummary
+    ].join("\n");
+
+    navigator.clipboard.writeText(prompt).then(() => showStatus("Gemini詳細戦術相談用プロンプトをコピーしました。"));
+  }
+
+  function fmtTime(d) { return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
+  function fmtDateTime(d) { return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${fmtTime(d)}`; }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+
+  init();
+})();
+</script>
+</body>
+</html>
