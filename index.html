@@ -31,10 +31,7 @@
     --purple: #a855f7;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    max-width: 100%;
-    overflow-x: clip;
-  }
+  html, body { max-width: 100%; overflow-x: clip; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
     background: var(--bg);
@@ -72,33 +69,9 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  #resultsArea, #criticalAlerts {
-    min-width: 0;
-    width: 100%;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-    min-width: 0;
-    width: 100%;
-  }
-  .card-title {
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    min-width: 0;
-  }
+  #resultsArea, #criticalAlerts { min-width: 0; width: 100%; grid-template-columns: minmax(0, 1fr); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; min-width: 0; width: 100%; }
+  .card-title { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
   .scroll-hint { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: none; letter-spacing: 0; }
 
   .btn {
@@ -126,6 +99,19 @@
   .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
   .btn-sm { padding: 5px 9px; font-size: 11.5px; }
 
+  .chip-row { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+  .chip {
+    background: #0b101b;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip:hover, .chip.active { border-color: var(--accent); color: var(--accent); background: rgba(56,189,248,0.12); }
+
   input, select {
     background: #0b101b;
     border: 1px solid var(--border);
@@ -142,11 +128,41 @@
 
   .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; min-width: 0; }
   .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; min-width: 0; }
-  .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; align-items: end; min-width: 0; }
+  .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: start; min-width: 0; }
   .grid-2 > *, .grid-3 > *, .controls-grid > *, .kpi-grid > * { min-width: 0; }
 
-  .physics-box { margin-top: 10px; padding: 11px; background: #0c121e; border: 1px solid var(--border); border-radius: 9px; min-width: 0; }
-  .physics-head { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 8px; line-height: 1.4; }
+  .live-hint {
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: #0b101b;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    line-height: 1.45;
+  }
+  .live-hint strong { color: var(--accent); }
+
+  details.adv-box {
+    margin-top: 10px;
+    background: #0c121e;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+  }
+  details.adv-box summary {
+    cursor: pointer;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  details.adv-box summary::-webkit-details-marker { display: none; }
+  details.adv-box[open] summary { color: var(--accent); margin-bottom: 10px; }
 
   .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
   .tab { padding: 6px 11px; font-size: 12px; font-weight: 700; border-radius: 7px; background: #0b101b; border: 1px solid var(--border); color: var(--muted); cursor: pointer; }
@@ -169,16 +185,7 @@
   .route-item:hover { border-color: var(--accent); background: #132033; }
   .route-meta { font-size: 11px; color: var(--muted); }
 
-  .drop-zone {
-    border: 1.5px dashed var(--border);
-    border-radius: 10px;
-    padding: 18px 12px;
-    text-align: center;
-    color: var(--muted);
-    font-size: 13px;
-    cursor: pointer;
-    background: #0b101b;
-  }
+  .drop-zone { border: 1.5px dashed var(--border); border-radius: 10px; padding: 18px 12px; text-align: center; color: var(--muted); font-size: 13px; cursor: pointer; background: #0b101b; }
   .drop-zone.dragover { border-color: var(--accent); background: #132033; color: var(--text); }
 
   .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px; min-width: 0; }
@@ -206,16 +213,7 @@
   table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
   th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
   th { color: var(--muted); font-weight: 700; background: #0e1522; position: sticky; top: 0; z-index: 2; }
-  .table-scroll {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    max-height: 360px;
-    overflow-y: auto;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    -webkit-overflow-scrolling: touch;
-  }
+  .table-scroll { width: 100%; max-width: 100%; overflow-x: auto; max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; -webkit-overflow-scrolling: touch; }
 
   .plan-card { background: #0b101b; border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; display: grid; gap: 6px; min-width: 0; }
   .plan-card h3 { font-size: 12px; color: var(--accent); font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
@@ -232,7 +230,6 @@
   .wind-icon-wrap { display: flex; align-items: center; justify-content: center; }
   .hidden { display: none !important; }
 
-  /* スマホ縦画面向け最適化 */
   @media (max-width: 680px) {
     .container { padding: 9px; gap: 10px; }
     .card { padding: 12px; }
@@ -258,7 +255,7 @@
 <header>
   <div class="brand">
     <img src="icon.png" class="brand-logo" alt="RaceWeather">
-    <h1>Race Weather <span class="badge">PRO v2</span></h1>
+    <h1>Race Weather <span class="badge">PRO v2.1</span></h1>
   </div>
   <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
     <span id="stravaUserBadge" class="badge hidden"></span>
@@ -327,14 +324,11 @@
     </div>
   </div>
 
-  <!-- 2. 走行・物理・機材条件 -->
+  <!-- 2. スタート・ペース条件（直感UI） -->
   <div class="card">
     <div class="card-title">
-      <span>2. スタート・ペース・機材条件</span>
-      <select id="paceMode" style="width:auto; padding:5px 8px; font-size:12px;">
-        <option value="physics" selected>物理演算（W・CdA・実風速・空気密度）</option>
-        <option value="speed">平均速度（速度指定＋勾配補正）</option>
-      </select>
+      <span>2. スタート・ペース条件</span>
+      <span class="badge" id="modeBadge">平坦巡航から自動物理計算</span>
     </div>
 
     <div class="controls-grid">
@@ -342,37 +336,69 @@
         <label>スタート日時</label>
         <input type="datetime-local" id="startTime">
       </div>
+
       <div>
         <label>周回数 (Laps)</label>
         <input type="number" id="laps" value="1" min="1" max="30" step="1">
       </div>
-      <div id="speedInputWrap" class="hidden">
-        <label>巡航平均速度 (km/h)</label>
-        <input type="number" id="avgSpeed" value="36" min="10" max="60" step="1">
+
+      <!-- 平坦スピード入力（標準） -->
+      <div id="speedWrap">
+        <label id="speedLabel">平坦の巡航スピード (km/h)</label>
+        <input type="number" id="flatSpeed" value="35" min="12" max="55" step="1">
+        <div class="chip-row" id="speedChips">
+          <button type="button" class="chip" data-speed="26">26</button>
+          <button type="button" class="chip" data-speed="30">30</button>
+          <button type="button" class="chip" data-speed="35">35</button>
+          <button type="button" class="chip" data-speed="40">40</button>
+        </div>
       </div>
-      <div>
-        <label>横風警戒しきい値 (m/s)</label>
-        <input type="number" id="crosswindThreshold" value="4.5" min="2" max="15" step="0.5">
+
+      <!-- 目標W直接入力（詳細でパワー指定を選んだときのみ表示） -->
+      <div id="wattsWrap" class="hidden">
+        <label>目標平均出力 (W)</label>
+        <input type="number" id="targetWatts" value="230" min="80" max="500" step="5">
       </div>
-      <div>
-        <label>基準空気圧 F (bar)</label>
-        <input type="number" id="baseBarF" value="4.6" min="1.2" max="9.0" step="0.1">
-      </div>
-      <div>
-        <label>基準空気圧 R (bar)</label>
-        <input type="number" id="baseBarR" value="4.8" min="1.2" max="9.0" step="0.1">
-      </div>
+
       <div class="full-mobile">
-        <button class="btn btn-primary" id="runAnalysisBtn" style="width:100%; padding:11px;" disabled>気象＆戦術解析を実行</button>
+        <label>バイク＆姿勢（空気抵抗・転がり抵抗を自動設定）</label>
+        <select id="bikePreset">
+          <option value="road_race">ロード（レース・エアロ姿勢）</option>
+          <option value="road_std" selected>ロード（標準・ブラケット）</option>
+          <option value="road_chill">ロード（ゆったり・アップライト）</option>
+          <option value="tt">TTバイク / エアロバー</option>
+          <option value="gravel_cx">グラベル / シクロクロス</option>
+          <option value="custom">カスタム（詳細設定の数値を使用）</option>
+        </select>
+      </div>
+
+      <div class="full-mobile">
+        <label>走り方（ドラフティング効果）</label>
+        <select id="draftFactor">
+          <option value="0">単独走 / TT（風よけなし）</option>
+          <option value="0.25">小集団・ローテ（空気抵抗 -25%）</option>
+          <option value="0.40" selected>メイン集団・レース（空気抵抗 -40%）</option>
+        </select>
       </div>
     </div>
 
-    <!-- 物理演算パラメータ -->
-    <div id="physicsParamsBox" class="physics-box">
-      <div class="physics-head">
-        物理演算パラメータ（実空気密度 ρ × 勾配 × 相対風から区間速度・通過時刻・空力W増減を計算）
-      </div>
+    <div class="live-hint" id="livePhysicsHint"></div>
+
+    <!-- 折りたたみ詳細設定 -->
+    <details class="adv-box" id="advancedDetails">
+      <summary>
+        <span id="advancedSummaryText">⚙ 詳細設定（体重・空気圧・W/CdA手動調整）</span>
+        <span style="font-size:10.5px;">タップで開閉 ▾</span>
+      </summary>
       <div class="controls-grid">
+        <div class="full-mobile">
+          <label>ペース計算方式</label>
+          <select id="calcMode">
+            <option value="flat_speed" selected>平坦スピードから自動物理計算（おすすめ）</option>
+            <option value="watts">目標ワット(W)を直接指定して計算</option>
+            <option value="simple_speed">シンプル（指定平均速度＋勾配のみ簡易補正）</option>
+          </select>
+        </div>
         <div>
           <label>体重 (kg)</label>
           <input type="number" id="riderKg" value="68" min="35" max="120" step="0.5">
@@ -382,26 +408,30 @@
           <input type="number" id="bikeKg" value="7.8" min="5" max="20" step="0.1">
         </div>
         <div>
-          <label>目標平均出力 (W)</label>
-          <input type="number" id="targetWatts" value="235" min="80" max="500" step="5">
+          <label>基準空気圧 F (bar)</label>
+          <input type="number" id="baseBarF" value="4.6" min="1.2" max="9.0" step="0.1">
         </div>
         <div>
-          <label>CdA (m²)</label>
-          <input type="number" id="cda" value="0.295" min="0.18" max="0.50" step="0.005">
+          <label>基準空気圧 R (bar)</label>
+          <input type="number" id="baseBarR" value="4.8" min="1.2" max="9.0" step="0.1">
         </div>
         <div>
-          <label>転がり抵抗 Crr</label>
+          <label>横風警戒しきい値 (m/s)</label>
+          <input type="number" id="crosswindThreshold" value="4.5" min="2" max="15" step="0.5">
+        </div>
+        <div>
+          <label>CdA (m²) ※自動セット</label>
+          <input type="number" id="cda" value="0.310" min="0.18" max="0.50" step="0.005">
+        </div>
+        <div>
+          <label>転がり抵抗 Crr ※自動セット</label>
           <input type="number" id="crr" value="0.0032" min="0.0018" max="0.015" step="0.0002">
         </div>
-        <div class="full-mobile">
-          <label>走行形態（ドラフティング）</label>
-          <select id="draftFactor">
-            <option value="0">単独走 / TT（空気抵抗 100%）</option>
-            <option value="0.25">小集団・逃げ（空気抵抗 -25%）</option>
-            <option value="0.40" selected>メイン集団（空気抵抗 -40%）</option>
-          </select>
-        </div>
       </div>
+    </details>
+
+    <div style="margin-top:12px;">
+      <button class="btn btn-primary" id="runAnalysisBtn" style="width:100%; padding:11px; font-size:13.5px;" disabled>気象＆戦術解析を実行</button>
     </div>
   </div>
 
@@ -606,6 +636,14 @@
     prefs: "rwc_user_prefs_v2",
   };
 
+  const BIKE_PRESETS = {
+    road_race:  { label: "ロード（レース・エアロ姿勢）", cda: 0.275, crr: 0.0030 },
+    road_std:   { label: "ロード（標準・ブラケット）",   cda: 0.310, crr: 0.0032 },
+    road_chill: { label: "ロード（ゆったり）",           cda: 0.355, crr: 0.0036 },
+    tt:         { label: "TT / エアロバー",              cda: 0.225, crr: 0.0028 },
+    gravel_cx:  { label: "グラベル / CX",                cda: 0.380, crr: 0.0055 },
+  };
+
   const STATE = {
     workerUrl: localStorage.getItem(LS_KEYS.worker) || "",
     auth: JSON.parse(localStorage.getItem(LS_KEYS.auth) || "null"),
@@ -634,20 +672,24 @@
     loadRepoPresets();
     handleOAuthCallback();
     updateStravaUI();
-    togglePaceModeUI();
+    updatePaceUI();
   }
 
   function restorePrefs() {
     const p = JSON.parse(localStorage.getItem(LS_KEYS.prefs) || "null");
     if (!p) return;
-    ["paceMode","avgSpeed","crosswindThreshold","baseBarF","baseBarR","riderKg","bikeKg","targetWatts","cda","crr","draftFactor"].forEach(k => {
+    ["calcMode","flatSpeed","bikePreset","draftFactor","targetWatts","riderKg","bikeKg","cda","crr","crosswindThreshold","baseBarF","baseBarR"].forEach(k => {
       if (p[k] !== undefined && $(k)) $(k).value = p[k];
     });
+    if (!p.bikePreset && p.cda) {
+      // 旧バージョンからの移行時はプリセットに同期させる
+      applyBikePreset($("bikePreset").value, false);
+    }
   }
 
   function savePrefs() {
     const p = {};
-    ["paceMode","avgSpeed","crosswindThreshold","baseBarF","baseBarR","riderKg","bikeKg","targetWatts","cda","crr","draftFactor"].forEach(k => {
+    ["calcMode","flatSpeed","bikePreset","draftFactor","targetWatts","riderKg","bikeKg","cda","crr","crosswindThreshold","baseBarF","baseBarR"].forEach(k => {
       if ($(k)) p[k] = $(k).value;
     });
     localStorage.setItem(LS_KEYS.prefs, JSON.stringify(p));
@@ -671,10 +713,62 @@
   }
   function hideStatus() { $("statusBar").style.display = "none"; }
 
-  function togglePaceModeUI() {
-    const isPhys = $("paceMode").value === "physics";
-    $("physicsParamsBox").classList.toggle("hidden", !isPhys);
-    $("speedInputWrap").classList.toggle("hidden", isPhys);
+  function applyBikePreset(key, doSave = true) {
+    if (BIKE_PRESETS[key]) {
+      $("cda").value = BIKE_PRESETS[key].cda.toFixed(3);
+      $("crr").value = BIKE_PRESETS[key].crr.toFixed(4);
+    }
+    if (doSave) savePrefs();
+    updatePaceUI();
+  }
+
+  function calcEquivalentWatts(flatSpeedKmh, riderKg, bikeKg, cda, crr, draft) {
+    const v = Math.max(3, flatSpeedKmh / 3.6);
+    const totalMass = riderKg + bikeKg;
+    const cdaEff = cda * (1 - draft);
+    const fRoll = totalMass * 9.80665 * crr;
+    const fAero = 0.5 * 1.225 * cdaEff * v * v;
+    return Math.max(60, Math.round(((fRoll + fAero) * v) / 0.97));
+  }
+
+  function updatePaceUI() {
+    const mode = $("calcMode").value;
+    const flatSpd = parseFloat($("flatSpeed").value) || 35;
+    const riderKg = parseFloat($("riderKg").value) || 68;
+    const bikeKg = parseFloat($("bikeKg").value) || 7.8;
+    const cda = parseFloat($("cda").value) || 0.310;
+    const crr = parseFloat($("crr").value) || 0.0032;
+    const draft = parseFloat($("draftFactor").value) || 0;
+    const barF = parseFloat($("baseBarF").value) || 4.6;
+    const barR = parseFloat($("baseBarR").value) || 4.8;
+    const thresh = parseFloat($("crosswindThreshold").value) || 4.5;
+
+    $("speedWrap").classList.toggle("hidden", mode === "watts");
+    $("wattsWrap").classList.toggle("hidden", mode !== "watts");
+
+    if (mode === "flat_speed") {
+      $("modeBadge").textContent = "平坦巡航から自動物理計算";
+      $("speedLabel").textContent = "平坦の巡航スピード (km/h)";
+      const eqW = calcEquivalentWatts(flatSpd, riderKg, bikeKg, cda, crr, draft);
+      const wkg = (eqW / riderKg).toFixed(1);
+      $("livePhysicsHint").innerHTML = `平坦無風 <strong>${flatSpd} km/h</strong> 相当（換算出力 <strong>約 ${eqW}W / ${wkg}W/kg</strong>）を基準に、登坂・向かい風・追い風による速度変化を自動計算します。`;
+    } else if (mode === "watts") {
+      const w = parseFloat($("targetWatts").value) || 230;
+      $("modeBadge").textContent = "目標ワット直接指定";
+      $("livePhysicsHint").innerHTML = `目標出力 <strong>${w}W（${(w / riderKg).toFixed(1)}W/kg）</strong> と実風速・勾配・空気密度から通過時刻を計算します。`;
+    } else {
+      $("modeBadge").textContent = "シンプル平均速度モード";
+      $("speedLabel").textContent = "コース想定平均速度 (km/h)";
+      $("livePhysicsHint").innerHTML = `基準速度 <strong>${flatSpd} km/h</strong> に勾配のみ簡易補正して通過時刻を計算します（空力ΔWは選択バイクの特性で算出）。`;
+    }
+
+    // 速度チップのアクティブ表示
+    document.querySelectorAll("#speedChips .chip").forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.speed) === Math.round(flatSpd));
+    });
+
+    // 詳細設定の折りたたみ見出しに現在値を要約表示
+    $("advancedSummaryText").textContent = `⚙ 詳細設定（${riderKg}kg / F${barF}・R${barR}bar / 横風${thresh}m/s）`;
   }
 
   function bindEvents() {
@@ -689,9 +783,25 @@
       });
     });
 
-    $("paceMode").onchange = () => { togglePaceModeUI(); savePrefs(); };
-    ["avgSpeed","crosswindThreshold","baseBarF","baseBarR","riderKg","bikeKg","targetWatts","cda","crr","draftFactor"].forEach(k => {
-      $(k).addEventListener("change", savePrefs);
+    document.querySelectorAll("#speedChips .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        $("flatSpeed").value = btn.dataset.speed;
+        savePrefs();
+        updatePaceUI();
+      });
+    });
+
+    $("bikePreset").onchange = () => applyBikePreset($("bikePreset").value, true);
+    ["cda", "crr"].forEach(k => {
+      $(k).addEventListener("input", () => {
+        $("bikePreset").value = "custom";
+        savePrefs();
+        updatePaceUI();
+      });
+    });
+    ["calcMode","flatSpeed","draftFactor","targetWatts","riderKg","bikeKg","crosswindThreshold","baseBarF","baseBarR"].forEach(k => {
+      $(k).addEventListener("input", () => { savePrefs(); updatePaceUI(); });
+      $(k).addEventListener("change", () => { savePrefs(); updatePaceUI(); });
     });
 
     $("openSettingsBtn").onclick = () => $("settingsModal").style.display = "flex";
@@ -736,9 +846,7 @@
   }
 
   function compressPoints(pts, maxPts = 420) {
-    if (pts.length <= maxPts) {
-      return pts.map(p => [+p.lat.toFixed(5), +p.lon.toFixed(5), Math.round(p.ele)]);
-    }
+    if (pts.length <= maxPts) return pts.map(p => [+p.lat.toFixed(5), +p.lon.toFixed(5), Math.round(p.ele)]);
     const step = (pts.length - 1) / (maxPts - 1);
     const out = [];
     for (let i = 0; i < maxPts; i++) {
@@ -1099,33 +1207,44 @@
     return (lo + hi) * 0.5;
   }
 
+  // 集団走行時の登坂強度補正（平坦ドラフト基準から登坂時の自然な出力増を反映）
+  function effectiveSegmentWatts(cfg, gradeFrac) {
+    if (cfg.calcMode === "flat_speed" && cfg.draft > 0 && gradeFrac > 0.015) {
+      const climbRatio = Math.min(1, (gradeFrac - 0.015) / 0.04);
+      return cfg.watts * (1 + cfg.draft * climbRatio * 0.75);
+    }
+    return cfg.watts;
+  }
+
   function buildBaseTrack(rawPts, laps, cfg) {
     const track = [];
     let cumKm = 0, cumSec = 0;
     const totalMass = cfg.riderKg + cfg.bikeKg;
     const cdaEff = cfg.cda * (1 - cfg.draft);
+    const usePhysics = cfg.calcMode !== "simple_speed";
 
     for (let lap = 1; lap <= laps; lap++) {
       for (let i = 0; i < rawPts.length; i++) {
         if (lap > 1 && i === 0) continue;
         const p = rawPts[i];
-        let segKm = 0, bearing = 0, grade = 0, speedKmh = cfg.avgSpeed;
+        let segKm = 0, bearing = 0, grade = 0, speedKmh = cfg.flatSpeed;
         if (track.length > 0) {
           const prev = track[track.length - 1];
           segKm = haversineKm(prev.lat, prev.lon, p.lat, p.lon);
           bearing = segKm > 0.001 ? calcBearing(prev.lat, prev.lon, p.lat, p.lon) : prev.bearing;
           grade = segKm > 0.008 ? Math.max(-0.18, Math.min(0.22, (p.ele - prev.ele) / (segKm * 1000))) : 0;
 
-          if (cfg.paceMode === "physics") {
+          if (usePhysics) {
             const vMs = solveBikeSpeedMs({
-              watts: cfg.watts, totalMassKg: totalMass, cdaEff, crr: cfg.crr,
+              watts: effectiveSegmentWatts(cfg, grade),
+              totalMassKg: totalMass, cdaEff, crr: cfg.crr,
               gradeFrac: grade, rho: 1.225, headwindMs: 0
             });
             speedKmh = vMs * 3.6;
           } else {
             const gPct = grade * 100;
-            if (gPct > 1) speedKmh = Math.max(cfg.avgSpeed * 0.35, cfg.avgSpeed / (1 + gPct * 0.14));
-            else if (gPct < -1) speedKmh = Math.min(cfg.avgSpeed * 1.38, cfg.avgSpeed * (1 + Math.min(Math.abs(gPct), 8) * 0.05));
+            if (gPct > 1) speedKmh = Math.max(cfg.flatSpeed * 0.35, cfg.flatSpeed / (1 + gPct * 0.14));
+            else if (gPct < -1) speedKmh = Math.min(cfg.flatSpeed * 1.38, cfg.flatSpeed * (1 + Math.min(Math.abs(gPct), 8) * 0.05));
           }
           cumKm += segKm;
           cumSec += (segKm / speedKmh) * 3600;
@@ -1305,12 +1424,13 @@
   function evaluateScenario(samples, jmaArr, bestArr, startDate, cfg) {
     const totalMass = cfg.riderKg + cfg.bikeKg;
     const cdaEff = cfg.cda * (1 - cfg.draft);
+    const usePhysics = cfg.calcMode !== "simple_speed";
     const rows = [];
     let cumSec = 0;
 
     for (let i = 0; i < samples.length; i++) {
       const s = samples[i];
-      const estDate = new Date(startDate.getTime() + (i === 0 ? 0 : (cfg.paceMode === "physics" ? cumSec : s.sec) * 1000));
+      const estDate = new Date(startDate.getTime() + (i === 0 ? 0 : (usePhysics ? cumSec : s.sec) * 1000));
       const wx = extractWeatherAtTime(jmaArr[i], bestArr[i], estDate);
       if (!wx) return null;
 
@@ -1321,10 +1441,11 @@
         const diffRad = toRad(wx.windDir - s.bearing);
         const headMs = wx.windSpd * Math.cos(diffRad);
 
-        if (cfg.paceMode === "physics") {
+        if (usePhysics) {
           const maxMs = wx.rain >= 0.3 ? 16.0 : 19.5;
           const vMs = solveBikeSpeedMs({
-            watts: cfg.watts, totalMassKg: totalMass, cdaEff, crr: cfg.crr,
+            watts: effectiveSegmentWatts(cfg, avgGrade),
+            totalMassKg: totalMass, cdaEff, crr: cfg.crr,
             gradeFrac: avgGrade, rho: wx.rho, headwindMs: headMs, maxSpeedMs: maxMs
           });
           segSpeedKmh = vMs * 3.6;
@@ -1460,7 +1581,7 @@
     else if (s.surface.status === "WET" || s.avgCloud >= 75 || sc.lightStatus.level === "warn") lens = "クリア または 調光（低照度・濡れ路面視認性重視）";
     else if (s.maxRad >= 650 || s.maxUv >= 6) lens = "ダークスモーク / ミラー（強日射・UV対策）";
 
-    const workFactor = cfg.paceMode === "physics" ? (cfg.watts / 220) : (cfg.avgSpeed / 35);
+    const workFactor = cfg.calcMode === "simple_speed" ? (cfg.flatSpeed / 35) : (cfg.watts / 215);
     const sweatLh = Math.min(2.2, Math.max(0.45, (0.55 + Math.max(0, s.avgWbgt - 15) * 0.075) * workFactor));
     const fluidMlH = Math.round(Math.min(1100, Math.max(400, sweatLh * 780)) / 50) * 50;
     const totalBottles = Math.max(1, Math.ceil((fluidMlH * sc.durH) / 500));
@@ -1481,19 +1602,26 @@
 
     savePrefs();
     const startDate = new Date(startVal);
+    const calcMode = $("calcMode").value;
+    const flatSpeed = Math.max(12, parseFloat($("flatSpeed").value) || 35);
+    const riderKg = parseFloat($("riderKg").value) || 68;
+    const bikeKg = parseFloat($("bikeKg").value) || 7.8;
+    const cda = parseFloat($("cda").value) || 0.310;
+    const crr = parseFloat($("crr").value) || 0.0032;
+    const draft = parseFloat($("draftFactor").value) || 0;
+    const watts = calcMode === "watts"
+      ? (parseFloat($("targetWatts").value) || 230)
+      : calcEquivalentWatts(flatSpeed, riderKg, bikeKg, cda, crr, draft);
+
     const cfg = {
-      paceMode: $("paceMode").value,
+      calcMode,
+      flatSpeed,
       laps: Math.max(1, parseInt($("laps").value, 10) || 1),
-      avgSpeed: Math.max(10, parseFloat($("avgSpeed").value) || 36),
+      bikeLabel: BIKE_PRESETS[$("bikePreset").value]?.label || "カスタム",
       crossThresh: Math.max(1.5, parseFloat($("crosswindThreshold").value) || 4.5),
       baseBarF: parseFloat($("baseBarF").value) || 4.6,
       baseBarR: parseFloat($("baseBarR").value) || 4.8,
-      riderKg: parseFloat($("riderKg").value) || 68,
-      bikeKg: parseFloat($("bikeKg").value) || 7.8,
-      watts: parseFloat($("targetWatts").value) || 235,
-      cda: parseFloat($("cda").value) || 0.295,
-      crr: parseFloat($("crr").value) || 0.0032,
-      draft: parseFloat($("draftFactor").value) || 0,
+      riderKg, bikeKg, watts, cda, crr, draft,
     };
 
     try {
@@ -1554,18 +1682,10 @@
     const { main } = STATE.analysis;
     const s = main.stats;
     const alerts = [];
-    if (main.lightStatus.level !== "ok") {
-      alerts.push({ cls: main.lightStatus.level === "warn" ? "warn" : "", txt: `💡【ライト警告】${main.lightStatus.text}` });
-    }
-    if (s.maxWbgt >= 28) {
-      alerts.push({ cls: "", txt: `🔥【厳重警戒・暑熱】最大WBGT ${s.maxWbgt.toFixed(1)}℃ / 最大露点 ${s.maxDew.toFixed(1)}℃。深部体温上昇・熱中症リスク極高。プレクーリングと給水計画を最優先。` });
-    }
-    if (s.maxGust >= 11 || s.maxCross >= 6.5) {
-      alerts.push({ cls: "", txt: `💨【強風・横風警報】最大突風 ${s.maxGust.toFixed(1)}m/s・最大横風 ${s.maxCross.toFixed(1)}m/s（最大ヨー角 ${s.maxYaw.toFixed(0)}°）。ディープリムはフロント煽り注意・エシュロン警戒。` });
-    }
-    if (s.surface.status === "WET" || s.rainSum >= 2.0) {
-      alerts.push({ cls: "warn", txt: `🌧【ウェット路面警告】スタート前3h降水 ${s.surface.preRain.toFixed(1)}mm / 走行中計 ${s.rainSum.toFixed(1)}mm。減圧・ブレーキ制動距離・白線スリップに警戒。` });
-    }
+    if (main.lightStatus.level !== "ok") alerts.push({ cls: main.lightStatus.level === "warn" ? "warn" : "", txt: `💡【ライト警告】${main.lightStatus.text}` });
+    if (s.maxWbgt >= 28) alerts.push({ cls: "", txt: `🔥【厳重警戒・暑熱】最大WBGT ${s.maxWbgt.toFixed(1)}℃ / 最大露点 ${s.maxDew.toFixed(1)}℃。深部体温上昇・熱中症リスク極高。プレクーリングと給水計画を最優先。` });
+    if (s.maxGust >= 11 || s.maxCross >= 6.5) alerts.push({ cls: "", txt: `💨【強風・横風警報】最大突風 ${s.maxGust.toFixed(1)}m/s・最大横風 ${s.maxCross.toFixed(1)}m/s（最大ヨー角 ${s.maxYaw.toFixed(0)}°）。ディープリムはフロント煽り注意・エシュロン警戒。` });
+    if (s.surface.status === "WET" || s.rainSum >= 2.0) alerts.push({ cls: "warn", txt: `🌧【ウェット路面警告】スタート前3h降水 ${s.surface.preRain.toFixed(1)}mm / 走行中計 ${s.rainSum.toFixed(1)}mm。減圧・ブレーキ制動距離・白線スリップに警戒。` });
     $("criticalAlerts").innerHTML = alerts.map(a => `<div class="alert-banner ${a.cls}">${a.txt}</div>`).join("");
   }
 
@@ -1576,12 +1696,13 @@
     const surfClass = s.surface.status === "DRY" ? "pill-dry" : s.surface.status === "DAMP" ? "pill-damp" : "pill-wet";
     const wbgtColor = s.maxWbgt >= 28 ? "var(--cross)" : s.maxWbgt >= 25 ? "var(--warn)" : "var(--ok)";
     const aeroColor = s.avgAeroDeltaW > 8 ? "var(--head)" : s.avgAeroDeltaW < -8 ? "var(--tail)" : "var(--text)";
+    const paceTag = cfg.calcMode === "flat_speed" ? `平坦${cfg.flatSpeed}km/h換算` : cfg.calcMode === "watts" ? `${cfg.watts}W指定` : "簡易速度";
 
     $("kpiGrid").innerHTML = `
       <div class="kpi">
-        <div class="kpi-label">所要時間 / 平均速度</div>
+        <div class="kpi-label">所要時間 / 想定平均速度</div>
         <div class="kpi-val">${fmtTime(main.startDate)}→${fmtTime(main.endDate)}</div>
-        <div class="kpi-sub">${main.totalKm.toFixed(1)}km / ${main.actualAvgKmh.toFixed(1)}km/h（${cfg.paceMode === "physics" ? `${cfg.watts}W` : "速度指定"}）</div>
+        <div class="kpi-sub">${main.totalKm.toFixed(1)}km / 平均${main.actualAvgKmh.toFixed(1)}km/h（${paceTag}）</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">気温（開始→最高）</div>
@@ -1604,7 +1725,7 @@
         <div class="kpi-sub">ヨー角 ${s.maxYaw.toFixed(1)}° / 警戒${s.echelonCount}箇所</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">空力ΔW / 空気密度ρ</div>
+        <div class="kpi-label">風による負荷増減 / 空気密度</div>
         <div class="kpi-val" style="color:${aeroColor}">${s.avgAeroDeltaW >= 0 ? "+" : ""}${Math.round(s.avgAeroDeltaW)} W</div>
         <div class="kpi-sub">ρ=${s.avgRho.toFixed(3)}（標準比 ${((s.avgRho/1.225 - 1)*100).toFixed(1)}%）</div>
       </div>
@@ -1887,7 +2008,7 @@
     const ech = main.rows.filter(r => r.rel.isEchelonRisk).map(r => `${r.distKm.toFixed(0)}km(L${r.lap}:${r.rel.label}${r.rel.absCross.toFixed(1)}m/s)`).slice(0, 5);
     const text = [
       `【レース気象ブリーフィング】${STATE.courseName}`,
-      `日時：${fmtDateTime(main.startDate)} 〜 ${fmtTime(main.endDate)}（${main.totalKm.toFixed(1)}km / ${cfg.laps}周 / 想定${main.actualAvgKmh.toFixed(1)}km/h）`,
+      `日時：${fmtDateTime(main.startDate)} 〜 ${fmtTime(main.endDate)}（${main.totalKm.toFixed(1)}km / ${cfg.laps}周 / 想定平均${main.actualAvgKmh.toFixed(1)}km/h）`,
       `予報：${s.modelLabel} / ${main.lightStatus.text}`,
       ``,
       `■ 路面・降水・空気圧目安`,
@@ -1919,12 +2040,18 @@
       .map(r => `${fmtTime(r.passDate)} ${r.distKm.toFixed(1)}km(L${r.lap}) 標高${Math.round(r.ele)}m ${r.speedKmh.toFixed(1)}km/h 気温${r.wx.temp.toFixed(1)}℃ WBGT${r.wx.wbgt.toFixed(1)}℃ 降水${r.wx.rain.toFixed(1)}mm(${r.wx.rainProb}%) 風${r.wx.windSpd.toFixed(1)}(G${r.wx.gust.toFixed(1)})m/s ${r.rel.label} ヨー${r.rel.yawDeg.toFixed(0)}° ΔW${Math.round(r.rel.aeroDeltaW)}W`)
       .join("\n");
 
+    const modeDesc = cfg.calcMode === "flat_speed"
+      ? `平坦${cfg.flatSpeed}km/h基準（換算${cfg.watts}W）/ ${cfg.bikeLabel}(CdA${cfg.cda}, Crr${cfg.crr}) / ドラフト-${Math.round(cfg.draft*100)}%`
+      : cfg.calcMode === "watts"
+      ? `目標${cfg.watts}W指定 / ${cfg.bikeLabel}(CdA${cfg.cda}, Crr${cfg.crr}) / ドラフト-${Math.round(cfg.draft*100)}%`
+      : `簡易平均速度${cfg.flatSpeed}km/h`;
+
     const prompt = [
       `以下のレース気象・空力・物理シミュレーション結果をもとに、機材最終判断・展開予測・勝負所の位置取り・補給＆ペース戦略をプロ視点で提案してほしい。`,
       ``,
       `【レース概要】${STATE.courseName}`,
-      `・日時：${fmtDateTime(main.startDate)} 〜 ${fmtTime(main.endDate)}（${main.totalKm.toFixed(1)}km / ${cfg.laps}周 / 平均${main.actualAvgKmh.toFixed(1)}km/h）`,
-      `・計算条件：${cfg.paceMode === "physics" ? `体重${cfg.riderKg}kg+バイク${cfg.bikeKg}kg / ${cfg.watts}W / CdA${cfg.cda} / Crr${cfg.crr} / ドラフト-${Math.round(cfg.draft*100)}%` : `速度${cfg.avgSpeed}km/h`}`,
+      `・日時：${fmtDateTime(main.startDate)} 〜 ${fmtTime(main.endDate)}（${main.totalKm.toFixed(1)}km / ${cfg.laps}周 / 想定平均${main.actualAvgKmh.toFixed(1)}km/h）`,
+      `・計算条件：体重${cfg.riderKg}kg+バイク${cfg.bikeKg}kg / ${modeDesc}`,
       `・気象モデル：${s.modelLabel} / 平均空気密度ρ=${s.avgRho.toFixed(3)}kg/m³`,
       `・路面：${s.surface.label}（先行3h ${s.surface.preRain.toFixed(1)}mm / 走行計 ${s.rainSum.toFixed(1)}mm / 最大確率${s.maxRainProb}%）`,
       `・温熱：気温 ${s.startTemp.toFixed(1)}→${s.maxTemp.toFixed(1)}℃(最低${s.minTemp.toFixed(1)}℃) / 最大WBGT ${s.maxWbgt.toFixed(1)}℃ / 露点 ${s.maxDew.toFixed(1)}℃`,
